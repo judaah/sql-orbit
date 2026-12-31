@@ -184,7 +184,7 @@ function settings(){
  <div class="keyList">${[['Выполнить запрос','⌘ ↵'],['По шагам','⌥ ⌘ ↵'],['Проверить решение','⇧ ⌘ ↵'],['Боковая панель','⌘ B'],['Курс, песочница, справочник, награды','⌘ 1–4'],['Тренажёры','⌘ 5'],['pandas и A/B-тесты','⌘ 6–7']].map(([n,k])=>`<div>${n}<kbd>${k}</kbd></div>`).join('')}</div>
  <p class="muted">Прогресс сохраняется на этом устройстве. Для переноса используйте файл SQL Orbit.</p>
  <div class="actions spaced"><button class="secondary" id="exportFile">Сохранить файл</button><button class="secondary" id="importFile">Загрузить файл</button><input type="file" id="progressFile" hidden accept=".json,application/json"></div>
- <p class="muted">SQL Orbit 3.2 · ${btn('about','О приложении','textBtn')}</p>
+ <p class="muted">SQL Orbit 3.2.1 · ${btn('about','О приложении','textBtn')}</p>
  <div class="orbitSettings"><button id="orbitCheck" class="secondary">Проверить обновления</button><span role="status" id="orbitStatus"></span></div>
  <p class="muted" id="offlineStatus">${window.orbitOffline?'Курсы доступны без интернета':'Загрузка для работы без сети…'}</p><div class="actions spaced">${btn('resetProgress','Сбросить прогресс','textBtn danger')}${btn('help','Как заниматься','secondary')}</div>`)
  renderUpdate();
@@ -207,7 +207,7 @@ function handler(a,v){
  case 'close': return closeModal();
  case 'settings':return settings();
  case 'help':return help();
- case 'about':return modal('SQL Orbit',`<p>Интерактивный курс аналитики для телефона · 3.2</p><p>108 задач SQL, 36 упражнений pandas, 30 заданий A/B и два проекта. 45 вопросов блица и 18 пазлов. Открывайте интерактивные схемы в разделе «Тренажёры». Учебная база магазина работает локально на SQLite ${esc(engine)}.</p>`);
+ case 'about':return modal('SQL Orbit',`<p>Интерактивный курс аналитики для телефона · 3.2.1</p><p>108 задач SQL, 36 упражнений pandas, 30 заданий A/B и два проекта. 45 вопросов блица и 18 пазлов. Открывайте интерактивные схемы в разделе «Тренажёры». Учебная база магазина работает локально на SQLite ${esc(engine)}.</p>`);
  case 'resetProgress':return modal('Сбросить прогресс?',`<p>Будут удалены баллы, решения, черновики и история для SQL, pandas и A/B-тестов на этом устройстве. Отменить удаление нельзя.</p><div class="actions">${btn('close','Отмена','secondary')}${btn('confirmReset','Сбросить всё','primary redButton')}</div>`);
  case 'confirmReset':state=initial();fontChange(15);switchPage('home',0);return;
  case 'sidebar':if(page==='lesson'||page==='lab')compact=!compact;else{state.compact=!state.compact;save()}return renderNav();

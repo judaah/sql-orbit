@@ -53,6 +53,15 @@ async function orbitRequest(job) {
 const phone = matchMedia('(max-width: 960px)');
 const shell = document.querySelector('#shell');
 const mobileView = document.querySelector('#view');
+// The course selector adds a second row on the home screen.
+const headerBar = document.querySelector('#bar');
+function measureHeader() {
+  if (phone.matches) shell.style.setProperty('--bar-height', headerBar.offsetHeight + 'px');
+  else shell.style.removeProperty('--bar-height');
+}
+new ResizeObserver(measureHeader).observe(headerBar, {box: 'border-box'});
+phone.addEventListener('change', measureHeader);
+measureHeader();
 const dim = document.createElement('button');
 dim.id = 'shade';
 dim.ariaLabel = 'Закрыть меню';
