@@ -11,7 +11,7 @@
   }
   body {
     height: 100dvh;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
     -webkit-tap-highlight-color: transparent;
   }
   #shell,
@@ -31,7 +31,7 @@
     inset: 0 auto 0 0;
     width: min(84%, 315px);
     z-index: 30;
-    padding: 0 14px 8px;
+    padding: 0 14px max(8px, env(safe-area-inset-bottom));
     overflow: auto;
   }
   #shell.drawer #shade {
@@ -111,7 +111,7 @@
     font-size: 14px;
   }
   #view {
-    padding-bottom: 30px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
     overflow-x: hidden;
   }
   .homegrid,
@@ -230,7 +230,7 @@
     border-radius: 9px;
   }
   #view:is(.unit, .lesson, .lab) {
-    padding: 0 10px 10px;
+    padding: 0 10px max(10px, env(safe-area-inset-bottom));
     overflow: auto;
   }
   #shell .workspace,
@@ -433,8 +433,7 @@
       padding: 0 6px;
     }
     .learnTabs .blitzLink span,
-    .tools .stat:has(.orange),
-    #view .editActions .hintBtn {
+    .tools .stat:has(.orange) {
       display: none;
     }
     .learnTabs {
@@ -615,4 +614,43 @@
   #dialog .actions.spaced {
     padding: 12px 0;
   }
+}
+@media(max-width:960px){
+  #shell #view .hero {padding:16px;min-height:0}
+  #view .hero .heroText h2{font-size:23px;margin:12px 0 6px}
+  #view .hero .heroText p{font-size:14px;line-height:1.42}
+  #view .heroActions{margin-top:15px;display:grid;grid-template-columns:1.18fr 1fr;gap:8px}
+  #view .heroActions button{height:auto;min-height:44px;margin:0;padding:7px 5px;gap:5px;font-size:14px;white-space:normal;text-align:center}
+  #view .hero .spaceArt{top:3px;right:-17px;width:263px;height:117px;background-size:cover}
+  #view .homegrid{margin-top:14px}
+  .abField .abNumber input,.planForm label select,.simControl input[type=number]{font-size:16px}
+  #view .editActions>div button{padding:0 5px}
+  .editActions>.soft{font-size:12px}
+  #view .lessonRow{min-height:60px;padding:9px 11px}
+  #view .lessonRow .rowText{flex-shrink:1}
+  #view .lessonRow .rowText>*{line-height:1.28}
+  #view .learnTabs{gap:6px}
+  #view .learnTabs button{min-height:42px}
+  #view .editor .codeKeys{flex:none}
+  #view .editActions{flex:none}
+  #view .snippet{white-space:pre-wrap;overflow-wrap:anywhere}
+  #side .stages{flex-shrink:0}
+}
+@media(max-width:365px){
+  #view .heroActions button,#view .learnTabs button{font-size:12px}
+  #view .editActions>div button{font-size:12px;padding:0 4px}
+  #view .editActions{padding:7px 5px}
+}
+@media(max-width:960px){
+  #view .hero .orbitArt{height:79px;width:36%;top:4px;right:0}
+  #view .hero .spaceArt{right:0;top:0;width:224px;height:105px;mask-image:linear-gradient(black 48%,transparent 89%),linear-gradient(to left,black 32%,transparent 63%)}
+  #view .hero .heroText p,#view.home .hero p{max-width:100%;margin-top:9px}
+  #view .hero .heroText h2{max-width:66%}
+  #view .learnTabs{height:auto;min-height:43px}
+  #view .learnTabs button{padding:6px 0 10px}
+  #view .hero .phase {max-width:69%;height:auto;min-height:26px}
+  #view .abSamples>div{display:grid;grid-template-columns:1fr;gap:5px;text-align:center}
+  #view .abSamples b{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:5px}
+  #view .abSamples>div>span{justify-self:center;width:30px}
+  #view .abAnswer .editActions{justify-content:space-between}
 }

@@ -87,7 +87,7 @@ function studyTab(tab){
  if(!lab)$('#studyTabs').insertAdjacentHTML('beforeend',btn('jump','К заданию'+icon('down',14),'textBtn jumpTo'));
  if(tab==='theory'){
   el.innerHTML=`<div class="lessonTitle"><div class="eyebrow"><span>${lessonMarker()} ${pad(current%6+1)}</span><span id="credit">${done(current)?'<span class="finished">Пройдено</span>':xp(stages[stage].xp)}</span>${bookmarkButton()}</div><h2>${esc(l.title)}</h2></div>
-  <div class="theory">${fmt(l.theory)}<div class="sampleLabel"><div class="label">Пример</div>${btn('runExample',icon('play',12)+'Результат примера','textBtn')}</div>${snippet(l.example)}</div>
+  <div class="theory">${fmt(l.theory)}<div class="sampleLabel"><div class="label">Пример</div>${btn('runExample',icon('play',12)+'Результат примера','textBtn')}</div>${snippet(l.example)}${checkpoint('sql',l.id)}</div>
   <div class="mission"><h3>${icon('target',19,'lav')} Задание</h3>${fmt(l.task)}<div id="conditions">${lessonIO(l)}</div></div>
   <div id="hints"></div>
   <div class="lessonPager">${current%6>0?btn('lesson',icon('left',15)+'Назад','textBtn','Предыдущий урок',current-1):btn('home',icon('list',16)+'К урокам','textBtn')}

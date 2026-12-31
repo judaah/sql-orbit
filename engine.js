@@ -208,7 +208,19 @@ onmessage = async ({ data: { job, id } }) => {
   try {
     postMessage({ id, result: await handle(job) });
   } catch (e) {
-    postMessage({ id, error: e.message });
+    const message=e.message||String(e);
+    const tips=[
+      [/no such column/i,'Сверьте имя столбца во вкладке «Таблицы». Для текста используйте одинарные кавычки.'],
+      [/no such table/i,'Проверьте имя таблицы после FROM или JOIN.'],
+      [/no such function/i,'Проверьте название функции и её доступность в SQLite.'],
+      [/ambiguous column/i,'Укажите таблицу перед именем столбца, например orders.id.'],
+      [/incomplete input/i,'Запрос не закончен. Проверьте скобки и последнюю часть выражения.'],
+      [/misuse of aggregate/i,'Для фильтрации групп по итогам используйте HAVING.'],
+      [/unique constraint/i,'Такой ключ уже есть. Проверьте уникальность номера.'],
+      [/syntax error/i,'Проверьте запятые, кавычки и порядок команд рядом с указанным фрагментом.']
+    ];
+    const hint=tips.find(([pattern])=>pattern.test(message));
+    postMessage({ id, error: hint ? hint[1]+' '+message : message });
   }
 };
 

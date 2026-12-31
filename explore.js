@@ -8,7 +8,7 @@ function recordMistake(){
  if(!state.mistakes.includes(current)){state.mistakes.unshift(current);save()}
 }
 function gridDiff(g,ref,l){
- if(g.cols.length!==ref.cols.length||l.names&&g.cols.some((c,i)=>c.toLowerCase()!==ref.cols[i].toLowerCase()))return {headers:true};
+ if(g.cols.length!==ref.cols.length||l.names&&g.cols.some((c,i)=>l.exactNames?c!==ref.cols[i]:c.toLowerCase()!==ref.cols[i].toLowerCase()))return {headers:true};
  const rowKey=row=>JSON.stringify(row.map(v=>typeof v==='number'?Number(v.toPrecision(13)):v));
  const subtract=(a,b)=>{
     const bag=new Map();
@@ -28,10 +28,10 @@ function showDifference(source=work){
  let tip='',content='';
  if(d.headers){
     const labels=grid=>grid.cols.map((c,i)=>[i+1,c]);
-    tip='Сравните количество полей и их порядок. Если в задании указан заголовок, задайте его с помощью AS.';
+    tip=page==='unit'?'Сверьте порядок полей и регистр букв. Для переименования используйте rename(columns=…). Если ключ группы стал индексом, верните его через reset_index().':'Сравните количество полей и их порядок. Если в задании указан заголовок, задайте его с помощью AS.';
     content=pair('Ваши столбцы','bad',['№','Имя'],labels(g))+pair('Нужные столбцы','good',['№','Имя'],labels(ref));
  }else if(d.mis!==undefined){
-    tip='Значения совпали. Первое расхождение в порядке строк на позиции '+(d.mis+1)+'. Проверьте ORDER BY, направления сортировки и дополнительные ключи.';
+    tip=page==='unit'?'Первое расхождение в порядке строк на позиции '+(d.mis+1)+'. Проверьте sort_values, направления ascending и второй ключ при равенстве.':'Значения совпали. Первое расхождение в порядке строк на позиции '+(d.mis+1)+'. Проверьте ORDER BY, направления сортировки и дополнительные ключи.';
     content=pair('На этой позиции','bad',g.cols,[g.rows[d.mis]])+pair('Ожидается','good',ref.cols,[ref.rows[d.mis]]);
  }else{
     tip='Сопоставили строки по значениям во всех столбцах. Одинаковые строки учитываются столько раз, сколько встречаются. Совпадения скрыты.';

@@ -103,8 +103,14 @@ document.addEventListener(
       return;
     }
     if (b === dim || b.closest('#side')) shell.classList.remove('drawer');
+    if (['insertName','restore','restoreCode','pyRestore'].includes(b.dataset.a)) selectPane('code');
     if (b.dataset.a === 'pyExpected') selectPane('out');
     if (b.dataset.pane) return selectPane(b.dataset.pane);
+    if (b.closest('.editor') && ['run','check'].includes(b.dataset.a) && !document.querySelector('#sql')?.value.trim()) {
+      e.stopImmediatePropagation();
+      toast(page==='unit'?'Введите код в редакторе.':'Введите SQL-запрос.');
+      return;
+    }
     if (
       b.closest('.editor') &&
       ['run', 'check', 'mCheck', 'mRun'].includes(b.dataset.a) &&

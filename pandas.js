@@ -23,7 +23,7 @@ function pyRead(schema){
     box.innerHTML=`<h2 class="dbTitle">Таблицы магазина</h2><p class="muted small">Они уже доступны как DataFrame. pandas загружен под именем pd. Для вывода оставьте нужную переменную последней строкой.</p>${tables.map(pyInput).join('')}<div class="sampleTitle"><b>Быстрый старт</b></div>${pySnippet(pyStart)}${btn('pyQuick','Разобрать пример','textBtn')}`;
     return;
  }
- box.innerHTML=mTitle()+`<div class="theory">${fmt(l.theory)}<div class="sampleTitle"><b>Пример</b>${btn('pyExample',icon('flow',16)+'По шагам','textBtn')}</div>${pySnippet(l.example)}<div id="predict">${prediction(l)}</div></div>
+ box.innerHTML=mTitle()+`<div class="theory">${fmt(l.theory)}<div class="sampleTitle"><b>Пример</b>${btn('pyExample',icon('flow',16)+'По шагам','textBtn')}</div>${pySnippet(l.example)}<div id="predict">${prediction(l)}</div>${checkpoint('py',l.id)}</div>
  <div class="mission"><h3>${icon('target',18,'lav')} Задание</h3>${fmt(l.task)}
  <div class="ioCard"><div class="ioBlock"><h4>${icon('db',16)} Ввод</h4>${l.tables.map(n=>pyInput(schemaOf(n))).join('')}</div>
  <div class="ioBlock"><h4>${icon('table',16)} Вывод</h4><div class="ioFields">${l.expected.cols.map(c=>`<code>${esc(c)}</code>`).join('')}</div>
@@ -89,7 +89,7 @@ async function pyRun(mode,example=null){
    if(trace){if(!$('#dialog').open)beginReplay(code,out.steps,[],!!example,'pandas');return}
    Object.assign(active,{grid:out.grid,feedback:'',diff:null,tab:'actual',error:null,success:false});
    if(check){
-     if(!out.ok)active.diff=gridDiff(out.grid,l.expected,{names:true,order:l.order});
+     if(!out.ok)active.diff=gridDiff(out.grid,l.expected,{names:true,exactNames:true,order:l.order});
      const note=l.topic===6?'Выручка по позициям совпала с суммой оплат. Повтор суммы заказа для каждой позиции завысил бы итог.':'Проверено на двух наборах.';
      let reason=out.feedback;
      if(id===10&&!out.ok&&code.indexOf('.head(')>=0&&code.indexOf('.sort_values(')>code.indexOf('.head('))reason='Проверьте шаг head. Если взять начало таблицы до сортировки, дорогие товары могут исчезнуть до сравнения цен.';

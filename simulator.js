@@ -1,14 +1,5 @@
 'use strict';
 let sim=null;
-const abExamples=[
- 'Участник 42 увидел форму B. Две покупки за срок наблюдения дают один успех.',
- 'При плане 50 на 50 из 600 участников ожидаем по 300 в группе. Небольшое отклонение возможно случайно.',
- 'Если у A 20 %, а у B 25 %, разница равна 5 п.п. Относительный рост равен 5 / 20 × 100 = 25 %.',
- 'Если требуется по 2 500 участников и в день приходит 900, набор займёт 6 полных или неполных дней.',
- 'Эффект 2 п.п. при стандартной ошибке 1 п.п. даёт приближённый интервал 2 ± 1,96 п.п. на уровне 95 %.',
- 'При цели от 2 п.п. оценка +0,6 п.п. не проходит порог даже при маленьком p.',
- 'Если у пользователя три оплаты и возврат, флаги paid и refunded оба равны 1.'
-];
 function abSolution(l){
  const {v}=calcAB(l.kind,l.opts);
  return l.fields.map(q=>`<p>${esc(q.name)} — <b>${q.choices?esc(q.choices[q.correct]):fmtAB(v[q.key],q.places)}</b></p>`).join('')+fmt(l.why);
@@ -18,7 +9,7 @@ function abWorkspace(){
  $('#view').innerHTML=`<div class="workspace abSpace">
  <section class="study card"><div id="studyTabs" class="tabs"><span class="tab active">${icon('book',16)} Урок</span>${btn('abReference','Формулы','tab')}${btn('mJump','К заданию'+icon('down',14),'textBtn jumpTo')}</div>
  <div id="reading" class="studyScroll">${mTitle()}
- <div class="theory">${fmt(l.theory)}<div class="sampleTitle"><b>Пример</b></div><div class="abExample">${abExamples[l.topic]}</div></div>
+ <div class="theory">${fmt(l.theory)}<div class="sampleTitle"><b>Пример</b></div><div class="abExample">${esc(abCases[l.id])}</div></div>
  <div class="mission"><h3>${icon('target',18,'lav')} Задание</h3>${fmt(l.task)}
  <div class="ioCard"><div class="ioBlock"><h4>${icon('db',15)} Ввод</h4><div class="abInputs">${Object.entries(l.opts).filter(([k])=>k!=='seed'||l.id===9).map(([k,v])=>`<span>${controlAB[k][0]} <b>${fmtAB(v)}</b></span>`).join('')}</div></div>
  <div class="ioBlock"><h4>${icon('table',15)} Вывод</h4>${l.fields.map(f=>esc(f.name)).join(' · ')}<div class="ioRules">${l.fields.some(f=>!f.choices)?'Подойдёт дробь с точкой или запятой. ':''}Заполните поля и нажмите «Проверить».</div></div></div></div>
@@ -60,7 +51,7 @@ function abPanel(l){
  </section>
  <section class="card abAnswer"><div class="abHeader"><strong>${icon('edit',16,'lav')} Ваш ответ</strong><small>${project?'Этап 2 из 2':'Проверка по условию'}</small></div>
  <div class="answerScroll"><div class="abFields">${l.fields.map((q,j)=>q.choices?`<div class="abField pickField"><b>${esc(q.name)}</b>${q.choices.map((s,k)=>btn('abPick',`<span>${k+1}</span>${esc(s)}`,'abChoice '+(picks[j]===k?'picked':''),'',j+'-'+k)).join('')}</div>`:
- `<label class="abField"><b>${esc(q.name)}</b><input data-k="${j}" type="text" inputmode="decimal" maxlength="25" placeholder="${q.places?'До '+q.places+' зн. после запятой':'Целое число'}"></label>`).join('')}</div></div>
+ `<div class="abField"><b>${esc(q.name)}</b><div class="abNumber"><input aria-label="${esc(q.name)}" data-k="${j}" type="text" inputmode="decimal" maxlength="25" placeholder="${q.places?'До '+q.places+' зн. после запятой':'Целое число'}">${['pp','rel','lo','hi','guard','z'].includes(q.key)?btn('abSign','±','','Изменить знак числа',j):''}</div></div>`).join('')}</div></div>
  <div id="abFeedback"></div><div class="editActions">${btn('mHint',icon('bulb',16,'gold')+'Подсказка','hintBtn')}<div>${btn('check',icon('check',16)+'Проверить','primary')}</div></div></section>`;
 }
 function abSet(k,v){
@@ -72,7 +63,9 @@ function abCheck(){
  const {l}=unit,d=study.p.drafts[l.id]||{},v=calcAB(l.kind,l.opts).v;
  let empty=false;const bad=[];
  l.fields.forEach((q,i)=>{
-   const s=d[i],num=Number(String(s??'').trim().replace(',','.').replace('−','-'));
+   const s=d[i],raw=String(s??'').trim().replace('−','-');
+   const normalized=raw.replace(/(\d)[ \u00a0\u202f](?=\d{3}(?:[ ,.]|$))/g,'').replace(',','.');
+   const num=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)?Number(normalized):NaN;
    const blank=s==null||String(s).trim()==='';
    if(blank)empty=true;
    const ok=!blank&&(q.choices?s===q.correct:Number.isFinite(num)&&Math.abs(num-v[q.key])<=(q.places ? 0.500001*10**(-q.places):1e-8));
@@ -106,7 +99,7 @@ function abSim(topic,opts=null){
 }
 function simMax(k,max){
  const d=sim.d;
- return k==='xA'?d.nA:k==='xB'?d.nB:k==='pays'?d.users:max;
+ return k==='repeat'&&!(d.pays??d.xB)?0:k==='xA'?d.nA:k==='xB'?d.nB:k==='pays'?d.users:max;
 }
 function renderSliders(){
  $('.simSliders').innerHTML=Object.keys(sim.d).filter(k=>k!=='seed').map(k=>{
@@ -117,7 +110,7 @@ function renderSliders(){
    el.addEventListener(el.type==='range'?'input':'change',()=>{
      const k=el.dataset.param;
      sim.d[k]=Math.min(+el.max,Math.max(+el.min,Number.isFinite(el.valueAsNumber)?el.valueAsNumber:sim.d[k]));
-     if(el.step==='1')sim.d[k]=Math.round(sim.d[k]);
+     if(!['base','mde','min','guard','max'].includes(k))sim.d[k]=Math.round(sim.d[k]);
      for(const key of Object.keys(sim.d))sim.d[key]=Math.min(sim.d[key],simMax(key,controlAB[key][2]));
      document.querySelectorAll('[data-param]').forEach(e=>{
        const j=e.dataset.param;e.max=simMax(j,controlAB[j][2]);e.value=sim.d[j];

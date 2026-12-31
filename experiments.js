@@ -20,7 +20,7 @@ function abBuilder(lang){
  const py=lang==='pandas',p=study.p;
  unit.builder=lang;
  modal('Витрина эксперимента · '+(py?'pandas':'SQL'),`<div class="modelBody abBuilder">
- <p>Соберите по строке на каждого участника. Нужны user_id, variant, paid, refunded. Флаги равны 1, если в окне была хотя бы одна оплата (pay) или возврат (refund), иначе 0. Порядок строк свободный.</p>
+ <p>Соберите по строке на каждого участника. Нужны user_id, variant, paid, refunded. Берите события с момента assigned_at включительно до assigned_at + 7 суток исключительно. Флаги равны 1, если в окне была хотя бы одна оплата (pay) или возврат (refund), иначе 0. Порядок строк свободный.</p>
  <small>assignments(user_id, variant, assigned_at) · events(user_id, occurred_at, event, amount)</small>
  <textarea id="buildCode" aria-label="Код витрины" maxlength="12000" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
  <div class="abHeader">${btn('abBuildExample','Пример решения','textBtn')}${btn('abBuildTrace',icon('flow',16)+'По шагам','secondary traceBtn')}${btn('abBuildCheck','Проверить витрину','primary')}</div>
@@ -79,6 +79,13 @@ function abAction(a,v){
  }
  if(l.kind==='project'&&!p.plan)return toast('Сначала зафиксируйте план.');
  switch(a){
+ case 'abSign':{
+   const field=document.querySelector('.abNumber input[data-k="'+v+'"]');
+   if(!field)return;
+   const value=field.value.trim();
+   field.value=/^[-−]/.test(value)?value.slice(1):'-'+value.replace(/^\+/,'');
+   abSet(+v,field.value);field.focus();break
+ }
  case 'abPick':{
    const [i,k]=v.split('-').map(Number);abSet(i,k);
    document.querySelectorAll('.abField')[i].querySelectorAll('button').forEach((b,j)=>b.classList.toggle('picked',j===k));break

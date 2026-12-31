@@ -1,4 +1,4 @@
-const version='sql-orbit-476d5f4b80a7b2'
+const version='sql-orbit-9b97f1165374b7'
 const assets=[
   "ab.js",
   "academy.css",
@@ -6,6 +6,7 @@ const assets=[
   "analysis.png",
   "app.js",
   "apple.png",
+  "checkpoints.js",
   "course.json",
   "engine.js",
   "experiment.sql",
@@ -46,6 +47,7 @@ const assets=[
   "sql-wasm.js",
   "sql-wasm.wasm",
   "style.css",
+  "touch-31.png",
   "trace.css",
   "trace.js",
   "train.css",

@@ -146,8 +146,8 @@ function academyAction(a,v){
  case 'mJump':if(py&&!$('.mission'))pyRead(false);$('.mission')?.scrollIntoView({block:'start'});break;
  case 'sidebar':if(page==='unit'){compact=!compact;academyNav()}else switchPage('home');break;
  default:
-   if(a.startsWith('py')||a==='mDiff'||a.startsWith('ab')||['run','check','trace'].includes(a)){
-      if(a.startsWith('ab'))abAction(a,v);
+   if(a.startsWith('py')||a==='mDiff'||/^ab[A-Z]/.test(a)||['run','check','trace'].includes(a)){
+      if(/^ab[A-Z]/.test(a))abAction(a,v);
       else if(py)pyAction(a,v);
       else if(page==='unit')abAction(a,v);
       return true;
