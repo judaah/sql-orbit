@@ -77,21 +77,13 @@ function selectPane(pane) {
 }
 new MutationObserver(() => {
   const w = mobileView.querySelector('.workspace');
-  navStrip.hidden = !w;
-  if (!w) return;
-  const ab = w.classList.contains('abSpace');
-  const tabs = ab
-    ? [
-        ['read', 'Урок'],
-        ['code', 'Мой ответ'],
-      ]
-    : [
-        ['read', 'Урок'],
-        ['code', 'Редактор'],
-        ['out', 'Результат'],
-      ];
+  const lesson = w && (page === 'lesson' || (page === 'unit' && !unit.lab));
+  navStrip.hidden = !w || !!lesson;
+  mountLessonFlow(lesson ? w : null);
+  if (!w || lesson) return;
+  const tabs = [['read', 'Таблицы'], ['code', 'Редактор'], ['out', 'Результат']];
   navStrip.innerHTML = tabs.map(([k, t]) => '<button data-pane="' + k + '">' + t + '</button>').join('');
-  selectPane(w.classList.contains('practice') || (unit?.lab && page === 'unit') ? 'code' : 'read');
+  selectPane('code');
 }).observe(mobileView, { childList: true });
 new MutationObserver(() => {
   const title = document.querySelector('.titlebar');
@@ -112,6 +104,7 @@ document.addEventListener(
       return;
     }
     if (b === dim || b.closest('#side')) shell.classList.remove('drawer');
+    if (mobileView.dataset.pane === 'flow') return;
     if (['insertName','restore','restoreCode','pyRestore'].includes(b.dataset.a)) selectPane('code');
     if (b.dataset.a === 'pyExpected') selectPane('out');
     if (b.dataset.pane) return selectPane(b.dataset.pane);
@@ -292,7 +285,7 @@ if ('serviceWorker' in navigator) {
 }
 new MutationObserver(() => {
   const area = document.querySelector('#sql');
-  if (!area || !area.closest('.editor')) return;
+  if (!area || !area.closest('.editor') || mobileView.dataset.pane === 'flow') return;
   const keys = document.createElement('div');
   keys.className = 'codeKeys';
   const words =
@@ -315,6 +308,7 @@ new MutationObserver(() => {
 if (window.visualViewport) {
   function fitKeyboard() {
     const viewport = window.visualViewport;
+    shell.classList.toggle('typing', phone.matches && viewport.height < innerHeight * 0.8 && viewport.scale === 1);
     document.body.style.height = phone.matches && viewport.scale === 1 ? viewport.height + 'px' : '';
   }
   window.visualViewport.addEventListener('resize', fitKeyboard);

@@ -9,7 +9,7 @@ function abWorkspace(){
  $('#view').innerHTML=`<div class="workspace abSpace">
  <section class="study card"><div id="studyTabs" class="tabs"><span class="tab active">${icon('book',16)} Урок</span>${btn('abReference','Формулы','tab')}${btn('mJump','К заданию'+icon('down',14),'textBtn jumpTo')}</div>
  <div id="reading" class="studyScroll">${mTitle()}
- <div class="theory">${fmt(l.theory)}<div class="sampleTitle"><b>Пример</b></div><div class="abExample">${esc(abCases[l.id])}</div></div>
+ <div class="theory">${fmt(l.theory)}<div class="sampleTitle"><b>Пример</b></div><div class="abExample">${esc(l.example??abCases[l.id])}</div></div>
  <div class="mission"><h3>${icon('target',18,'lav')} Задание</h3>${fmt(l.task)}
  <div class="ioCard"><div class="ioBlock"><h4>${icon('db',15)} Ввод</h4><div class="abInputs">${Object.entries(l.opts).filter(([k])=>k!=='seed'||l.id===9).map(([k,v])=>`<span>${controlAB[k][0]} <b>${fmtAB(v)}</b></span>`).join('')}</div></div>
  <div class="ioBlock"><h4>${icon('table',15)} Вывод</h4>${l.fields.map(f=>esc(f.name)).join(' · ')}<div class="ioRules">${l.fields.some(f=>!f.choices)?'Подойдёт дробь с точкой или запятой. ':''}Заполните поля и нажмите «Проверить».</div></div></div></div>

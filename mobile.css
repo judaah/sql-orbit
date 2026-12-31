@@ -253,7 +253,7 @@
     min-width: 0;
   }
   #view[data-pane='read'] .workspace :is(.ide, .abRight),
-  #view:not([data-pane='read']) .workspace .study,
+  #view:is([data-pane='code'],[data-pane='out']) .workspace .study,
   #view[data-pane='code'] .workspace .result,
   #view[data-pane='out'] .workspace .editor,
   .divider {

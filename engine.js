@@ -8,6 +8,7 @@ const ready = (async () => {
       'quiz.json',
       'puzzles.json',
       'practice.json',
+      'sqlbank.json',
       'pandas.json',
       'shop.sql',
       'experiment.sql',
@@ -19,7 +20,7 @@ const ready = (async () => {
     }),
   );
   const { course, practice, shop, extra, experiment } = files;
-  const lessons = [...course.flatMap((s) => s.lessons), ...practice.flat()];
+  const lessons = [...course.flatMap((s) => s.lessons), ...practice.flat(), ...files.sqlbank.flat()];
   const seeds = [shop, shop + '\n' + extra, experiment].map((text) => {
     const db = new SQL.Database();
     try {
@@ -136,6 +137,7 @@ async function handle({ action, id, sql, order, example }) {
       quiz,
       puzzles,
       practice,
+      sqlbank: files.sqlbank,
       pandas,
       tables: schema(0, ['products', 'customers', 'orders', 'order_items']),
       experiment: schema(2, ['assignments', 'events']),

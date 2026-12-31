@@ -1,0 +1,136 @@
+#lessonDock,.taskLinks,.flowKeys,.flowProgress,.flowTrace {display:none}
+@media(max-width:960px) {
+  /* One scroll surface for theory, the task and feedback. */
+  #shell #view[data-pane=flow] {
+    overflow:auto;
+    overflow-x:hidden;
+    overscroll-behavior-y:contain;
+    padding:0 13px 20px;
+    scroll-padding:8px 0 16px;
+  }
+  #shell #view[data-pane=flow] :is(.workspace,.ide,.study,.studyScroll,.abRight,.abAnswer,.answerScroll,.planForm,#abFeedback) {
+    height:auto;flex:none;overflow:visible;max-height:none;
+  }
+  #shell #view[data-pane=flow] .workspace {gap:12px;max-width:680px}
+  #shell #view[data-pane=flow] .ide {gap:12px}
+  #view[data-pane=flow] :is(#studyTabs,.editActions,#hints,#mHints,.feedback .mini) {display:none}
+  #view[data-pane=flow] .lessonPager:not(:has(#mine)),#view[data-pane=flow] .lessonPager>button {display:none}
+  #view[data-pane=flow] .lessonPager {margin:8px 0 0;justify-content:center}
+  #view[data-pane=flow] .study {border:0;background:none}
+  #view[data-pane=flow] .studyScroll {padding:0}
+  .flowProgress {display:flex;gap:4px;margin-top:15px}
+  .flowProgress i {flex:1;height:4px;background:#353647;border-radius:5px}
+  .flowProgress .solved {background:var(--green)}
+  .flowProgress .here {background:var(--lav)}
+  #view[data-pane=flow] .lessonTitle {padding:4px 5px 0;margin-bottom:16px}
+  #view[data-pane=flow] .lessonTitle .eyebrow {margin:0 0 6px}
+  #view[data-pane=flow] .lessonTitle h2 {font-size:24px;line-height:1.17}
+  #view[data-pane=flow] .theory {padding:0 5px 4px}
+  #view[data-pane=flow] .theory>p {line-height:1.52}
+  #view[data-pane=flow] .theory .snippet {background:#161823;padding:11px 13px}
+  #view[data-pane=flow] .checkpoint {margin:14px 0 0}
+  #view[data-pane=flow] .checkpoint summary::after {content:'＋'; float:right}
+  #view[data-pane=flow] .checkpoint[open] summary::after {content:'−'}
+  #view[data-pane=flow] .mission {
+    border-radius:16px;border:1px solid #473d69;background:linear-gradient(115deg,#252140,#19192a);
+    margin:14px 0 0;padding:14px 15px 8px;
+  }
+  #view[data-pane=flow] .mission h3 {font-size:16px;color:#d0bfff}
+  #view[data-pane=flow] .mission p {line-height:1.48;color:#f2f0fe}
+  #view[data-pane=flow] .mission .ioCard {display:none}
+  #view[data-pane=flow] .taskLinks {display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:7px}
+  .taskLinks .textBtn {font-size:13px;min-height:36px;color:#bdadff}
+  .taskLinks .textBtn:last-child {margin-left:auto}
+  .flowTables {display:grid;gap:9px}
+  .flowTables .ioSource {max-width:100%;min-width:0}
+  #view[data-pane=flow] .editor {flex:none;min-height:0}
+  #view[data-pane=flow] .editorHeader {gap:12px;min-height:46px;height:auto;padding:4px 10px 4px 14px}
+  #view[data-pane=flow] .editorHeader strong {font-size:14px}
+  #view[data-pane=flow] .editorHeader .flowTrace {display:inline-flex;font-size:13px;order:1}
+  #view[data-pane=flow] .editorHeader .iconBtn {order:2}
+  #view[data-pane=flow] .editorHeader .editorViz {font-size:12px;padding:5px 6px;margin-left:auto}
+  #view[data-pane=flow] .editspace {flex:none;height:clamp(133px,22dvh,235px)}
+  /* Keep soft wraps identical in the text area and its highlighting layer. */
+  #view[data-pane=flow] #numbers {display:none}
+  #view[data-pane=flow] .editspace :is(#sql,#syntax) {
+    left:0;width:100%;min-width:0;padding:12px 14px;line-height:1.55;
+    white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:none;
+  }
+  #view[data-pane=flow] #sql::-webkit-scrollbar {display:none}
+  #view[data-pane=flow] .flowKeys {display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:9px 0;border-top:1px solid var(--divider)}
+  .flowKeys>div {display:flex;gap:6px;overflow-x:auto;padding:0 9px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .flowKeys button {
+    height:37px;min-width:34px;padding:0 10px;color:#daccff;background:#302944;
+    border:1px solid #493d63;font:14px var(--mono);touch-action:manipulation;
+  }
+  .flowKeys>div+div button {color:#acd8ff;background:#1c2a40;border-color:#334561}
+  .flowKeys button:active {background:#6044a6}
+  .flowKeys .undoKey {background:#222331;color:#dedff3}
+  #view[data-pane=flow] .result:not(.hasOutput) {display:none}
+  #shell #view[data-pane=flow] .result.hasOutput {flex:none}
+  #view[data-pane=flow] #output {flex:none;max-height:none}
+  #view[data-pane=flow] .result .tableScroll {flex:none;max-height:44dvh}
+  #view[data-pane=flow] .result :is(td,th){padding:9px 11px}
+  #view[data-pane=flow] :is(.feedback,.err) {max-height:none;overflow:visible;line-height:1.5;padding:13px}
+  #view[data-pane=flow] .abRight {container-type:normal}
+  #view[data-pane=flow] .abAnswer {border-radius:16px;overflow-wrap:anywhere}
+  #view[data-pane=flow] .answerScroll {padding:15px}
+  #view[data-pane=flow] .abChoice {min-height:45px}
+  #view[data-pane=flow] .abIntro .abHeader strong {width:auto}
+  #view[data-pane=flow] .abIntro .abHeader {gap:6px}
+  #view[data-pane=flow] .abHeader button {padding:6px;font-size:13px;min-width:107px}
+  #view[data-pane=flow] .planForm {padding:15px}
+  #view[data-pane=flow] .planForm select {width:100%}
+  #lessonDock:not([hidden]) {
+    display:flex;flex:none;gap:8px;align-items:center;justify-content:center;
+    padding:10px max(13px,calc(50% - 340px)) max(10px,env(safe-area-inset-bottom));
+    border-top:1px solid #303243;background:#141520;min-height:66px;
+  }
+  #lessonDock button {height:46px;border-radius:13px;font-size:15px;gap:7px;flex:1;padding:0 9px;white-space:nowrap}
+  #lessonDock .primary {flex:1.25;font-weight:600}
+  #lessonDock .dockIcon {flex:none;width:44px;background:#282836;border:1px solid #3a394a}
+  #lessonDock span {color:var(--lav)}
+  #shell.typing #lessonDock:not([hidden]) {padding-block:6px;min-height:0}
+  #shell.typing #view[data-pane=flow] .editspace {height:clamp(100px,18dvh,155px)}
+  #shell.typing .flowKeys button {height:32px}
+  #shell.typing .orbitUpdate {display:none}
+  #shell:has(#view[data-pane=flow]) .titlebar .crumb {font-size:15px}
+  #shell:has(#view[data-pane=flow]) #toast {bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+@media(max-width:370px) {
+  #view[data-pane=flow] .editorHeader {gap:6px;padding:4px 7px}
+  #view[data-pane=flow] .editorHeader :is(.editorViz,.flowTrace) .i {display:none}
+  #lessonDock button {font-size:14px;padding:0 7px;gap:5px}
+  #lessonDock .dockIcon {width:40px}
+}
+.flowRules,.flowInputs {display:none}
+@media(max-width:960px) {
+  #view[data-pane=flow] .editorLabel,
+  #view[data-pane=flow] .planForm .primary,
+  #view[data-pane=flow] .abIntro .abHeader strong,
+  #view[data-pane=flow] .abIntro:not(:has([data-a=abEvents])) .abSamples {display:none}
+  #view[data-pane=flow] .flowRules {
+    margin-top:9px;display:block;overflow-wrap:anywhere;line-height:1.45;color:#bfbbdc;
+  }
+  #view[data-pane=flow] .flowInputs {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    margin-top:12px;gap:6px;
+  }
+  .flowInputs span {
+    display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px;
+    background:#121320a6;font-size:12px;line-height:1.25;border-radius:8px;color:#c4bddb;
+  }
+  .flowInputs b {font-size:14px;color:#faf7ff}
+  #view[data-pane=flow] .flowProgress .passed {background:var(--green)}
+  #view[data-pane=flow] .abMore {padding:9px 12px}
+  #view[data-pane=flow] .abHeader {gap:8px}
+  #view[data-pane=flow] .abHeader button {min-height:39px}
+  #view[data-pane=flow] #outputTabs {gap:12px;overflow-x:auto}
+  #view[data-pane=flow] .stats {font-size:11px}
+  #view[data-pane=flow] #outputTabs .chartBtn span {display:none}
+  #view[data-pane=flow] .editorHeader .editorViz {margin-left:auto}
+  #view[data-pane=flow] .editorHeader strong {gap:5px}
+  #view[data-pane=flow] .abSpace .taskLinks {margin-top:3px}
+  #view[data-pane=flow] .abSpace .taskLinks .textBtn {margin:0}
+  #view[data-pane=flow] .abAnswer .abHeader small {display:none}
+}

@@ -184,7 +184,7 @@ const abCases=[
 ];
 
 function checkpoint(course,id) {
- const [question,right,other,why]=(course==='sql'?sqlChecks:pyChecks)[id];
+ const [question,right,other,why]=course==='sql'?(lessons[id].checkpoint||sqlChecks[id]):(pandasTasks[id].checkpoint||pyChecks[id]);
  const options=Math.random()<.5?[right,other]:[other,right];
  return '<details class="checkpoint"><summary>Проверьте себя</summary><p>'+esc(question)+'</p><div>'+
    options.map(value=>'<button type="button" aria-pressed="false" data-correct="'+(value===right)+'">'+esc(value)+'</button>').join('')+

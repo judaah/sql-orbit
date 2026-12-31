@@ -190,3 +190,7 @@ table th.index:first-child{width:1%;text-align:center}
 .abNumber{display:flex;gap:5px}
 .abNumber input{flex:1;width:0}
 .abNumber button{width:44px;background:#31294d;color:#d5caff;font-size:18px}
+
+.bankHeading,.bankHeading span{display:flex;align-items:center;gap:7px}
+.bankHeading{justify-content:space-between;color:#c2afff;font-weight:600;margin:14px 2px 4px;font-size:14px}
+.bankHeading small{font-variant-numeric:tabular-nums}

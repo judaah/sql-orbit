@@ -117,11 +117,11 @@ function exploreAction(a,v){
 
 // Small experiments use the first rows of the same shop database. They never touch the draft.
 function lessonPreview(){
- if(stage!==0){
+ if(stage!==0||work.l.bank){
     return `<div class="previewFit"><div class="preExplore">${btn('visual',vizArt(stage)+`<span><b>${vizNames[stage]}</b><small>${vizDesc[stage]}</small></span>${icon('arrow',18,'lav') }`,'preExploreCard',visualTitles[stage],stage)}
     <small>Нажмите ⌘ Enter, чтобы увидеть результат своего запроса.</small></div></div>`;
  }
- const mode=work.demo||0,k=work.l.extra?[1,2,3,4,5,6][current%6]:current%6;
+ const mode=work.demo||0,k=work.l.extra?[1,2,3,4,5,6][work.l.position]:work.l.position;
  const options=arr=>`<div class="demoOptions">${arr.map((t,i)=>btn('demo',t,i===mode?'picked':'','',i)).join('')}</div>`;
  const customers=tables.find(t=>t.name==='customers').sample.rows.slice(0,6);
  const products=tables.find(t=>t.name==='products').sample.rows.slice(0,6);

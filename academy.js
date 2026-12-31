@@ -12,12 +12,14 @@ const descriptions={
 const inAcademy=()=>page==='academy'||page==='unit';
 const moduleTabs=key=>`<div class="moduleTabs" aria-label="Курсы">${[['home','SQL'],['pandas','pandas'],['ab','A/B-тесты']].map(([act,title])=>btn(act,title,'moduleTab '+(key===(act==='home'?'sql':act)?'active':''),'Открыть курс '+title)).join('')}</div>`;
 const newProgress=()=>({done:{},drafts:{},saved:[],errors:[],hints:{},topic:0,last:-1,days:[],plan:false});
+const mList=i=>study.tasks.filter(l=>l.topic===i);
 const mCount=i=>study.tasks.filter(l=>l.topic===i&&study.p.done[l.id]).length;
 const mOpen=i=>i===0||Array.from({length:i},(_,j)=>mCount(j)>=4).every(Boolean);
 const mPoints=l=>l.topic===6?100:20+l.topic*5;
 const mXP=()=>study.tasks.reduce((sum,l)=>sum+(study.p.done[l.id]?mPoints(l):0),0);
 function academy(key){
  if($('#dialog').open)closeModal();
+ state.lastCourse=key;
  if(!state.modules)state.modules={};
  const p=state.modules[key]??=newProgress();
  study={key,p,py:key==='pandas',tasks:key==='pandas'?pandasTasks:abTasks,topics:lessonTitles[key]};
@@ -58,7 +60,7 @@ function academyHome(i=study.p.topic){
  page='academy';epoch++;current=-1;unit=null;
  const {key,p,py,tasks,topics}=study;
  p.topic=i;academyNav();save();
- const list=tasks.filter(l=>l.topic===i),n=mCount(i),target=i===6?1:4;
+ const list=mList(i),n=mCount(i),target=i===6?1:4;
  const next=list.find(l=>l.id===p.last&&!p.done[l.id])||list.find(l=>!p.done[l.id]);
  const v=$('#view');v.className='academy '+key;v.scrollTop=0;
  v.innerHTML=`<div class="container"><section class="hero academyHero">${orbitArt(py)}<div class="heroText">
@@ -67,7 +69,7 @@ function academyHome(i=study.p.topic){
  <div class="heroActions">${btn(next?'mLesson':i===6?'mScores':'mTopic',(next?n||p.last===next.id?'Продолжить':'Начать':i===6?'Итоги':'Следующая тема')+icon('arrow',17),'primary heroBtn','',next?.id??i+1)}
  ${btn('mPlay',icon('flow',17)+(py?'На примере':'Что если'),'secondary heroViz')}</div></div></section>
  <div class="homegrid"><section class="lessonBlock"><div class="learnTabs"><strong>${i===6?'Итоговый проект':'Задания темы'}</strong><small>${n} из ${list.length}</small></div><div class="lessonList">
- ${list.map((l,j)=>btn('mLesson',`<span class="node">${p.done[l.id]?icon('check',17):l===next?icon('play',14):j+1}</span><span class="rowText"><strong>${esc(l.title)}</strong></span>${p.saved.includes(l.id)?icon('bookmark',15,'lav'):''}${p.done[l.id]?'<span class="finished">Пройдено</span>':xp(mPoints(l))}${icon('right',17)}`,'lessonRow '+(p.done[l.id]?'passed':next===l?'focus':''),'',l.id)).join('')}
+ ${list.map((l,j)=>bankHeading(list,j,id=>!!p.done[id])+btn('mLesson',`<span class="node">${p.done[l.id]?icon('check',17):l===next?icon('play',14):j+1}</span><span class="rowText"><strong>${esc(l.title)}</strong></span>${p.saved.includes(l.id)?icon('bookmark',15,'lav'):''}${p.done[l.id]?'<span class="finished">Пройдено</span>':xp(mPoints(l))}${icon('right',17)}`,'lessonRow '+(p.done[l.id]?'passed':next===l?'focus':''),'',l.id)).join('')}
  </div></section><section class="goal card mGoal"><div class="goalHeader">${icon('target',20,'lav')}<h3>Цель темы</h3></div>
  <div class="moduleRing" style="--paid:${100*Math.min(1,n/target)}%"><div>${icon(n>=target?'check':'bolt',24,n>=target?'green':'gold')}<b>${Math.min(n,target)} / ${target}</b><small>${i===6?'проект':'задания'}</small></div></div>
  <p>${n>=target?i===6?'Проект завершён!':'Следующая тема открыта':i===6?'Примените навыки курса':'Решите любые 4 задания'}</p>
@@ -86,7 +88,7 @@ function moduleLesson(id,lab=false){
 }
 function mTitle(){
  const {l,id}=unit,{p,py}=study;
- return `<div class="lessonTitle"><div class="eyebrow"><span>${l.topic===6?'Проект':'Задача '+(l.topic+1)+'.'+(id%(py?6:5)+1)}</span><span class="mCredit">${p.done[id]?'<span class="finished">Пройдено</span>':xp(mPoints(l))}</span>${btn('mBookmark',icon('bookmark',17),'iconBtn bookmarkBtn '+(p.saved.includes(id)?'kept':''),'Избранное')}</div><h2>${esc(l.title)}</h2></div>`;
+ return `<div class="lessonTitle"><div class="eyebrow"><span>${l.topic===6?'Проект':'Задача '+(l.topic+1)+'.'+(mList(l.topic).indexOf(l)+1)}</span><span class="mCredit">${p.done[id]?'<span class="finished">Пройдено</span>':xp(mPoints(l))}</span>${btn('mBookmark',icon('bookmark',17),'iconBtn bookmarkBtn '+(p.saved.includes(id)?'kept':''),'Избранное')}</div><h2>${esc(l.title)}</h2></div>`;
 }
 function mHints(){
  const {l,id,py}=unit,p=study.p;
@@ -116,12 +118,13 @@ function mBanner(){
 }
 function mNext(){
  const {l}=unit;
- const next=study.tasks.find(x=>x.topic===l.topic&&!study.p.done[x.id]);
+ const list=mList(l.topic);
+ const next=list.slice(list.indexOf(l)+1).find(x=>!study.p.done[x.id])||list.find(x=>!study.p.done[x.id]);
  if(next)moduleLesson(next.id);else academyHome(Math.min(6,l.topic+1));
 }
 function mScores(){
  modal('Прогресс · '+academyNames[study.key],`<div class="notice">${xp(mXP(),false)} ${Object.keys(study.p.done).length} из ${study.tasks.length} заданий · ${study.p.days.length} дн. занятий</div>
- <div class="previewList">${study.topics.map((t,i)=>`<div>${t}<b>${mCount(i)} / ${i===6?1:study.py?6:5}</b></div>`).join('')}</div><p class="muted">Баллы начисляются один раз. Для перехода решите четыре задачи темы. Прогресс SQL учитывается отдельно.</p>`);
+ <div class="previewList">${study.topics.map((t,i)=>`<div>${t}<b>${mCount(i)} / ${mList(i).length}</b></div>`).join('')}</div><p class="muted">Баллы начисляются один раз. Для перехода решите четыре задачи темы. Прогресс SQL учитывается отдельно.</p>`);
 }
 function academyAction(a,v){
  const {p,py}=study;

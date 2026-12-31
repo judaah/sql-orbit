@@ -36,7 +36,7 @@ function workspace(lab){
  $('#view').innerHTML=`<div class="workspace ${lab?'practice':''}">
  <section class="study card"><div class="tabs" id="studyTabs"></div><div class="studyScroll" id="reading"></div></section>
  <div class="ide">
- <section class="editor card"><div class="editorHeader"><strong>${icon('code',18,'lav')} Редактор SQL</strong>
+ <section class="editor card"><div class="editorHeader"><strong>${icon('code',18,'lav')} <span class="editorLabel">Редактор </span>SQL</strong>
  ${lab?'':btn('visual',icon('layers',15)+'Схема','editorViz',visualTitles[stage],stage)}<span class="dialect"><em></em> SQLite</span>${ib('resetCode','reset','Восстановить начальный запрос')}</div>
  <div class="editspace"><pre id="numbers" aria-hidden="true"></pre><pre id="syntax" aria-hidden="true"></pre><textarea id="sql" aria-label="Редактор SQL" placeholder="Напишите SQL-запрос…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" maxlength="30000"></textarea></div>
  <div class="editActions">${!lab?btn('hint',icon('bulb',17,'gold')+'<span>Подсказка</span>','hintBtn','Подсказки без потери XP'):`<span class="soft">Каждый запуск — на новой копии базы</span>`}
@@ -86,12 +86,13 @@ function studyTab(tab){
  const el=$('#reading');el.scrollTop=0;
  if(!lab)$('#studyTabs').insertAdjacentHTML('beforeend',btn('jump','К заданию'+icon('down',14),'textBtn jumpTo'));
  if(tab==='theory'){
-  el.innerHTML=`<div class="lessonTitle"><div class="eyebrow"><span>${lessonMarker()} ${pad(current%6+1)}</span><span id="credit">${done(current)?'<span class="finished">Пройдено</span>':xp(stages[stage].xp)}</span>${bookmarkButton()}</div><h2>${esc(l.title)}</h2></div>
+  const siblings=group(stage,l.extra),previous=siblings[l.position-1],next=siblings[l.position+1];
+  el.innerHTML=`<div class="lessonTitle"><div class="eyebrow"><span>${lessonMarker()} ${pad(l.position+1)}</span><span id="credit">${done(current)?'<span class="finished">Пройдено</span>':xp(stages[stage].xp)}</span>${bookmarkButton()}</div><h2>${esc(l.title)}</h2></div>
   <div class="theory">${fmt(l.theory)}<div class="sampleLabel"><div class="label">Пример</div>${btn('runExample',icon('play',12)+'Результат примера','textBtn')}</div>${snippet(l.example)}${checkpoint('sql',l.id)}</div>
   <div class="mission"><h3>${icon('target',19,'lav')} Задание</h3>${fmt(l.task)}<div id="conditions">${lessonIO(l)}</div></div>
   <div id="hints"></div>
-  <div class="lessonPager">${current%6>0?btn('lesson',icon('left',15)+'Назад','textBtn','Предыдущий урок',current-1):btn('home',icon('list',16)+'К урокам','textBtn')}
-  ${current%6<5?btn('lesson','Дальше'+icon('right',15),'textBtn','Следующий урок',current+1):btn('home','К этапу'+icon('right',15),'textBtn')}</div>`;
+  <div class="lessonPager">${previous?btn('lesson',icon('left',15)+'Назад','textBtn','Предыдущий урок',previous.id):btn('home',icon('list',16)+'К урокам','textBtn')}
+  ${next?btn('lesson','Дальше'+icon('right',15),'textBtn','Следующий урок',next.id):btn('home','К этапу'+icon('right',15),'textBtn')}</div>`;
   drawHints();
  } else if(tab==='schema'){
   const first=(lab?[]:l.tables);
@@ -157,7 +158,8 @@ function showOutput(){
  if(feedback){
   let more='';
   if(success){
-    const another=group(stage,onPractice(stage)).find(x=>x.id>current&&!done(x.id))||group(stage,onPractice(stage)).find(x=>!done(x.id));
+    const list=group(stage,onPractice(stage));
+    const another=list.slice(work.l.position+1).find(x=>!done(x.id))||list.find(x=>!done(x.id));
     if(another)more=btn('lesson','Дальше'+icon('arrow',15),'mini','Следующий урок',another.id);
     else if(stage+1<stages.length)more=btn('stage','Дальше'+icon('arrow',15),'mini','К следующему этапу',stage+1);
     else more=btn('awards','Награды'+icon('arrow',15),'mini');
@@ -174,7 +176,7 @@ function giveCredit(){
  if(first)state.completed[current]={day,sql:$('#sql').value};
  work.feedback=first?'Верно! +'+stages[stage].xp+' XP':'Верно! Урок уже пройден.';
  work.newStage=first&&stage<stages.length-1&&!before&&unlocked(stage+1);
- if(completed()===lessons.length)work.feedback='Все 108 задач решены! '+totalXP()+' XP';
+ if(completed()===lessons.length)work.feedback='Все '+lessons.length+' задачи решены! '+totalXP()+' XP';
  else if(first&&stage===stages.length-1&&count(stage)===6)work.feedback='Финальный этап пройден!';
  work.success=true;save();renderNav();
  if(work.tab==='theory')drawHints();
@@ -240,7 +242,8 @@ function editorAction(a,v){
  case 'hideAnswer':state.seenHints[current]=2;drawHints();save();return;
  case 'sample':{
   const t=tables.find(x=>x.name===v);
-  return modal(t.name+' · '+names[t.name],dataGrid(t.sample),true);
+  const legend=t.fields.map((f,i)=>`<span><code>${esc(f[1])}</code> <small>${esc(f[2])}</small> ${esc(explainFields[t.name][i])}</span>`).join('');
+  return modal(t.name+' · '+names[t.name],`<div class="ioViewer"><div class="ioLegend">${legend}</div>${dataGrid(t.sample)}</div>`,true);
  }
  case 'expected':work.result='sample';return showOutput();
  case 'actual':work.result='actual';return showOutput();

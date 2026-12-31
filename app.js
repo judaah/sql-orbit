@@ -56,9 +56,9 @@ function renderNav(){
  $('#side').innerHTML=`<div class="brand">${logo}<span>SQL <b>Orbit</b></span></div>
  <nav>${Object.entries(views).map(([v,[i,title]])=>btn(v,icon(i,20)+title,'navitem '+(v===active?'active':''))).join('')}</nav>
  <div class="sideRule"></div><div class="label sideTitle">Этапы курса</div>
- <div class="stages">${stages.map((s,i)=>btn('stage',`<span class="counter">${i+1}</span><span>${s.title}</span>${!unlocked(i)?icon('lock',15):count(i)>=threshold(i)?icon('check',16,'green'):''}`,'stage '+(active==='home'&&i===stage?'chosen ':'')+(!unlocked(i)?'locked':'')+(count(i)===12?' allDone':''),'',i)).join('')}</div>
- <div class="overall"><div><strong>Основной курс</strong><span>${pct}%</span></div><div class="track"><div style="width:${pct}%"></div></div><small>${coreDone()} / 54 · Практикум ${completed()-coreDone()} / 54</small></div>`;
- let title=page==='lesson'?`${btn('home',icon('back',17)+stages[stage].title,'crumb')}${icon('right',14)}<span>${lessons[current].extra?'Практикум':'Урок'} ${current%6+1} из 6</span>`:`<h1>${page==='home'?'Мой курс':views[page][1]}</h1>`;
+ <div class="stages">${stages.map((s,i)=>btn('stage',`<span class="counter">${i+1}</span><span>${s.title}</span>${!unlocked(i)?icon('lock',15):count(i)>=threshold(i)?icon('check',16,'green'):''}`,'stage '+(active==='home'&&i===stage?'chosen ':'')+(!unlocked(i)?'locked':'')+(count(i)===stageList(i).length?' allDone':''),'',i)).join('')}</div>
+ <div class="overall"><div><strong>Основной курс</strong><span>${pct}%</span></div><div class="track"><div style="width:${pct}%"></div></div><small>${coreDone()} / 54 · Практикум ${completed()-coreDone()} / ${lessons.length-54}</small></div>`;
+ let title=page==='lesson'?`${btn('home',icon('back',17)+stages[stage].title,'crumb')}${icon('right',14)}<span>${lessons[current].extra?'Практикум':'Урок'} ${lessons[current].position+1} из ${group(stage,onPractice(stage)).length}</span>`:`<h1>${page==='home'?'Мой курс':views[page][1]}</h1>`;
  if(page==='lab')title=btn('home',icon('back',17)+'К урокам','crumb')+icon('right',14)+title;
  const d=streak();
  $('#bar').innerHTML=`<div class="titlebar">${ib('sidebar','panel',small?'Показать боковую панель (⌘B)':'Скрыть боковую панель (⌘B)')}<div class="vline"></div>${title}</div>
@@ -71,6 +71,7 @@ function switchPage(v,idx=stage){
  if($('#dialog').open) closeModal();
  epoch++;page=v;stage=idx;state.stage=idx;
  current=-1;compact=true;
+ if(v==='home')state.lastCourse='sql';
  renderNav();save();
  const view=$('#view');
  view.className=v;view.scrollTop=0;view.innerHTML='';
@@ -102,8 +103,13 @@ function goalCard(){
  ${last?btn('awards',icon('trophy',18)+'Мои достижения','secondary full'):btn('stage',`<span class="nextIcon">${icon(met?'unlock':'lock',18)}</span><span><small>Этап ${stage+2}</small><strong>${next}</strong></span>${icon('right',16)}`,'goalNext '+(met?'met':''),'',stage+1)}
  </section>`;
 }
+function bankHeading(list,k,isDone){
+ if(!list[k].bank||list[k-1]?.bank)return '';
+ const extra=list.filter(l=>l.bank);
+ return `<div class="bankHeading"><span>${icon('layers',16)} Дополнительная практика</span><small>${extra.filter(l=>isDone(l.id)).length} / ${extra.length}</small></div>`;
+}
 function home(){
- const s=stages[stage],extra=onPractice(stage),list=group(stage,extra),n=solvedGroup(stage,extra),id=nextLesson(stage),started=n>0||list.some(l=>state.drafts[l.id]!=null||state.last===l.id),complete=n===6;
+ const s=stages[stage],extra=onPractice(stage),list=group(stage,extra),n=solvedGroup(stage,extra),id=nextLesson(stage),started=n>0||list.some(l=>state.drafts[l.id]!=null||state.last===l.id),complete=n===list.length;
  const advance=complete&&stage<stages.length-1;
  const action=advance?'Следующий этап':complete?'Повторить':started?'Продолжить':extra?'К практике':stage===0?'Начать обучение':'Начать этап';
  $('#view').innerHTML=`<div class="container">
@@ -113,11 +119,11 @@ function home(){
  <div class="heroActions">${btn(advance?'stage':'lesson',action+icon('arrow',18),'primary heroBtn','',advance?stage+1:id)}
  ${btn('visual',icon('layers',17)+'На схеме','secondary heroViz','Интерактивная схема этапа',stage)}</div>
  </div></section>
- <div class="homegrid"><section class="lessonBlock"><div class="learnTabs">${[false,true].map((t)=>btn('track',(t?'Практикум':'Уроки')+`<span>${solvedGroup(stage,t)}/6</span>`,'trackTab '+(extra===t?'selected':''),'',Number(t))).join('')}
+ <div class="homegrid"><section class="lessonBlock"><div class="learnTabs">${[false,true].map((t)=>btn('track',(t?'Практикум':'Уроки')+`<span>${solvedGroup(stage,t)}/${group(stage,t).length}</span>`,'trackTab '+(extra===t?'selected':''),'',Number(t))).join('')}
  ${btn('blitz',icon('bolt',15,'gold')+'Блиц <span>'+quizScore(stage)+'/5</span>','blitzLink','Пройти блиц этапа',stage)}</div>
  <div class="lessonList">${list.map((l,k)=>{
  const current=id===l.id&&!complete,checked=done(l.id);
- return btn('lesson',`<span class="node">${checked?icon('check',18):current?icon('play',15):k+1}</span><span class="rowText"><strong>${esc(l.title)}</strong><small>${l.debug?'Отладка · ':''}${esc(l.topic)}</small></span>${checked?'<span class="finished">Пройдено</span>':xp(s.xp)}${icon('right',18)}`,'lessonRow '+(current?'focus':checked?'passed':''),'',l.id)
+ return bankHeading(list,k,done)+btn('lesson',`<span class="node">${checked?icon('check',18):current?icon('play',15):k+1}</span><span class="rowText"><strong>${esc(l.title)}</strong><small>${l.debug?'Отладка · ':''}${esc(l.topic)}</small></span>${checked?'<span class="finished">Пройдено</span>':xp(s.xp)}${icon('right',18)}`,'lessonRow '+(current?'focus':checked?'passed':''),'',l.id)
  }).join('')}</div></section>${goalCard()}</div></div>`;
 }
 function achievements(){
@@ -131,10 +137,11 @@ function achievements(){
  ['code','Мастер окон','Завершите этап по оконным функциям',count(6),5],
  ['medal','Аналитик','Пройдите все 9 этапов',wins,9],
  ['trophy','SQL PRO','Решите все задачи основного курса',coreDone(),54],
- ['layers','Практик','Решите все задачи практикума',hits-coreDone(),54],
+ ['layers','Практик','Решите 54 задачи практикума',hits-coreDone(),54],
+ ['steps','Исследователь','Решите всю дополнительную практику SQL',lessons.filter(l=>l.bank&&done(l.id)).length,lessons.filter(l=>l.bank).length],
  ['orbitGame','Вся мозаика','Соберите все SQL-пазлы',Object.keys(state.puzzleWins).length,puzzleBank.length],
  ['bulb','Точный прогноз','Ответьте на все вопросы блица',Object.keys(state.quizWins).length,quizBank.length],
- ['edit','Отладчик','Исправьте ошибки во всех 9 запросах',lessons.filter(l=>l.debug&&done(l.id)).length,9]];
+ ['edit','Отладчик','Исправьте ошибки в 9 запросах',lessons.filter(l=>l.debug&&done(l.id)).length,9]];
  $('#view').innerHTML=`<div class="container awardsPage">
  <div class="metrics">${[[icon('bolt',22,'gold'),'Баллов',xpTotal+' XP'],[icon('cap',23,'lav'),'Задач SQL',hits+' / '+lessons.length],[icon('flag',21,'green'),'Этапов',wins+' / 9'],[icon('flame',21,'orange'),'Лучшая серия',bestStreak()+' '+plural(bestStreak(),'день','дня','дней')]].map(([i,n,v])=>`<div class="card"><span>${i}${n}</span><b>${v}</b></div>`).join('')}</div>
  <div class="sectionHead"><h2>Коллекция наград</h2><span>${trophies.filter(t=>t[3]>=t[4]).length} из ${trophies.length}</span></div>
@@ -170,11 +177,11 @@ function modal(title,content,wide=false){
 }
 function closeModal(){ $('#dialog').close();if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true}); }
 function help(){
- modal('Как заниматься',`<div class="explain"><h3>Три курса</h3><p>Переключайте SQL, pandas и A/B-тесты вверху страницы обучения. Баллы считаются отдельно. В новых модулях для перехода нужно решить 4 задания темы.</p><h3>Уроки и задания SQL</h3><p>Прочитайте объяснение и изучите пример. Перейдите во вкладку «Редактор», введите запрос и нажмите «Проверить». Откроется вкладка «Результат». Во вкладке «Таблицы» есть структура и данные магазина. Результат можно сравнить с образцом.</p>
- <h3>Проверьте себя</h3><p>Под примером SQL или pandas откройте короткий вопрос. Выберите ответ, прочитайте разбор и попробуйте снова. Самопроверка не влияет на баллы.</p><h3>Ввод и вывод</h3><p>Нажмите «К заданию». В блоке «Ввод» откройте нужную таблицу. В «Выводе» проверьте список столбцов, сортировку и образец. Вводить строки магазина вручную не нужно.</p>
+ modal('Как заниматься',`<div class="explain"><h3>Три курса</h3><p>Переключайте SQL, pandas и A/B-тесты вверху страницы обучения. Баллы считаются отдельно. В новых модулях для перехода нужно решить 4 задания темы.</p><h3>Уроки и задания SQL</h3><p>Прочитайте объяснение и изучите пример. На телефоне нажмите «К заданию». Соберите запрос кнопками под редактором или введите его с клавиатуры. Проведите по ряду кнопок вбок, чтобы увидеть другие команды и поля. Нажмите «Проверить». Результат появится под кодом, а кнопка внизу поможет исправить ответ или перейти дальше. В разделе «Таблицы» есть структура и данные магазина. Результат можно сравнить с образцом.</p>
+ <h3>Проверьте себя</h3><p>Под примером SQL или pandas откройте короткий вопрос. Выберите ответ, прочитайте разбор и попробуйте снова. Самопроверка не влияет на баллы.</p><h3>Ввод и вывод</h3><p>Нажмите «К заданию». Откройте «Таблицы», чтобы посмотреть исходные данные. Нажмите «Образец», чтобы сверить столбцы и порядок строк. Вводить строки магазина вручную не нужно.</p>
  <h3>По шагам</h3><p>Запишите SQL в редакторе и нажмите «По шагам». Нажимайте стрелки для перехода между шагами. Кнопка воспроизведения запускает автоматический показ. Нажмите «Сравнить», чтобы увидеть предыдущую и текущую таблицу рядом. Разбор показывает логику запроса. SQLite может выполнять операции в другом порядке.</p>
- <h3>Проверка</h3><p>«Выполнить» показывает результат. «Проверить» сравнивает его с образцом на двух наборах данных. Синтаксис решения может отличаться. Подсказки бесплатны.</p>
- <h3>Баллы и этапы</h3><p>Каждый урок приносит XP один раз. Чтобы перейти дальше, решите любые 5 из 12 задач на SQL текущего этапа. Можно сочетать уроки и практикум. В финале нужно решить 6 задач. Блиц и пазлы дают дополнительные XP только в общий счёт.</p>
+ <h3>Проверка</h3><p>Кнопка «Запуск» на телефоне и «Выполнить» на компьютере показывают результат. «Проверить» сравнивает его с образцом на двух наборах данных. Синтаксис решения может отличаться. Подсказки бесплатны.</p>
+ <h3>Баллы и этапы</h3><p>Каждый урок приносит XP один раз. Чтобы перейти дальше, решите любые 5 из 16 задач на SQL текущего этапа. Можно сочетать уроки и практикум. В финале нужно решить 6 задач. Блиц и пазлы дают дополнительные XP только в общий счёт.</p>
  <h3>Тренажёры</h3><p>В «Блице дня» попробуйте предсказать результат пяти запросов. Коснитесь подходящего ответа. В пазлах соберите запрос из фрагментов. Чтобы повторить трудные задания, откройте «Мои ошибки».</p>
  <h3>Интерактивные схемы</h3><p>Нажмите «На схеме» на странице этапа или «Схема» в уроке. Измените условия и проследите, как меняются запрос и результат.</p>
  <h3>Песочница</h3><p>Пробуйте любые запросы к учебному магазину. Каждый запуск получает новую копию базы, поэтому изменения можно безопасно повторять.</p></div>`);
@@ -184,7 +191,7 @@ function settings(){
  <div class="keyList">${[['Выполнить запрос','⌘ ↵'],['По шагам','⌥ ⌘ ↵'],['Проверить решение','⇧ ⌘ ↵'],['Боковая панель','⌘ B'],['Курс, песочница, справочник, награды','⌘ 1–4'],['Тренажёры','⌘ 5'],['pandas и A/B-тесты','⌘ 6–7']].map(([n,k])=>`<div>${n}<kbd>${k}</kbd></div>`).join('')}</div>
  <p class="muted">Прогресс сохраняется на этом устройстве. Для переноса используйте файл SQL Orbit.</p>
  <div class="actions spaced"><button class="secondary" id="exportFile">Сохранить файл</button><button class="secondary" id="importFile">Загрузить файл</button><input type="file" id="progressFile" hidden accept=".json,application/json"></div>
- <p class="muted">SQL Orbit 3.2.1 · ${btn('about','О приложении','textBtn')}</p>
+ <p class="muted">SQL Orbit 3.3 · ${btn('about','О приложении','textBtn')}</p>
  <div class="orbitSettings"><button id="orbitCheck" class="secondary">Проверить обновления</button><span role="status" id="orbitStatus"></span></div>
  <p class="muted" id="offlineStatus">${window.orbitOffline?'Курсы доступны без интернета':'Загрузка для работы без сети…'}</p><div class="actions spaced">${btn('resetProgress','Сбросить прогресс','textBtn danger')}${btn('help','Как заниматься','secondary')}</div>`)
  renderUpdate();
@@ -207,7 +214,7 @@ function handler(a,v){
  case 'close': return closeModal();
  case 'settings':return settings();
  case 'help':return help();
- case 'about':return modal('SQL Orbit',`<p>Интерактивный курс аналитики для телефона · 3.2.1</p><p>108 задач SQL, 36 упражнений pandas, 30 заданий A/B и два проекта. 45 вопросов блица и 18 пазлов. Открывайте интерактивные схемы в разделе «Тренажёры». Учебная база магазина работает локально на SQLite ${esc(engine)}.</p>`);
+ case 'about':return modal('SQL Orbit',`<p>Интерактивный курс аналитики для телефона · 3.3</p><p>144 задачи SQL, 60 упражнений pandas, 54 задания A/B и два проекта. 45 вопросов блица и 18 пазлов. Открывайте интерактивные схемы в разделе «Тренажёры». Учебная база магазина работает локально на SQLite ${esc(engine)}.</p>`);
  case 'resetProgress':return modal('Сбросить прогресс?',`<p>Будут удалены баллы, решения, черновики и история для SQL, pandas и A/B-тестов на этом устройстве. Отменить удаление нельзя.</p><div class="actions">${btn('close','Отмена','secondary')}${btn('confirmReset','Сбросить всё','primary redButton')}</div>`);
  case 'confirmReset':state=initial();fontChange(15);switchPage('home',0);return;
  case 'sidebar':if(page==='lesson'||page==='lab')compact=!compact;else{state.compact=!state.compact;save()}return renderNav();
@@ -230,6 +237,8 @@ window.addEventListener('DOMContentLoaded',async()=>{
  try {
    const boot=await call('boot');
    pandasTasks=boot.pandas;experimentTables=boot.experiment;
+   for(const l of pandasTasks)l.bank=!!l.checkpoint;
+   for(const l of abTasks)l.bank=!!l.example;
    stages=boot.course;tables=boot.tables;engine=boot.engine;
    stages.forEach((s,i)=>s.lessons.forEach(l=>{l.stage=i;l.id=lessons.length;lessons.push(l)}));
    stages.forEach((s,i)=>{
@@ -238,10 +247,21 @@ window.addEventListener('DOMContentLoaded',async()=>{
      for(const q of boot.quiz[i])quizBank.push({...q,stage:i,id:quizBank.length});
      for(const p of boot.puzzles[i])puzzleBank.push({...p,stage:i,id:puzzleBank.length});
    });
+   // Keep all existing IDs stable. The two engines use the same append-only order.
+   stages.forEach((s,i)=>{
+     for(const l of boot.sqlbank[i]){
+       Object.assign(l,{id:lessons.length,stage:i,extra:true,bank:true});
+       lessons.push(l);s.extra.push(l);
+     }
+     for(const list of [s.lessons,s.extra])list.forEach((l,k)=>l.position=k);
+   });
    if(boot.saved){try{Object.assign(state,JSON.parse(boot.saved))}catch{}}
    stage=stages[state.stage]&&unlocked(state.stage)?state.stage:0;
    fontChange(state.font);
-   switchPage('home');document.body.dataset.ready='true';
+   const resume=state.lastCourse;
+   if(phone.matches&&['pandas','ab'].includes(resume)&&state.modules?.[resume])academy(resume);
+   else switchPage('home');
+   document.body.dataset.ready='true';
  }catch(e){$('#view').textContent='Ошибка запуска. '+e.message}
 });
 
