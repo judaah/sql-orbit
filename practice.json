@@ -1,0 +1,1569 @@
+[
+  [
+    {
+      "title": "Карточки покупателей",
+      "topic": "Порядок полей",
+      "tables": [
+        "customers"
+      ],
+      "theory": "Порядок полей в таблице задаёт её автор. Порядок в отчёте задаёте вы. Перечислите нужные поля через запятую после `SELECT` и укажите источник после `FROM`.",
+      "example": "SELECT joined_at, id\nFROM customers;",
+      "task": "Подготовьте список для доставки. Из `customers` выведите город `city`, имя `name` и адрес `email` каждого покупателя именно в таком порядке. Оставьте строки без адреса.",
+      "solution": "SELECT city, name, email\nFROM customers;",
+      "hints": [
+        "Звёздочка выберет все поля, а здесь нужны ровно три.",
+        "Начните с `SELECT city, name, email`. Источник тот же, что в примере."
+      ],
+      "io": {
+        "sources": {
+          "customers": [
+            "name",
+            "city",
+            "email"
+          ]
+        },
+        "shape": "Все покупатели, в том числе с NULL вместо адреса."
+      }
+    },
+    {
+      "title": "Заголовки для бухгалтерии",
+      "topic": "AS и двойные кавычки",
+      "tables": [
+        "orders"
+      ],
+      "theory": "В SQLite можно дать столбцу русское имя с пробелами. После `AS` заключите такой заголовок в двойные кавычки. Имя в самой базе останется прежним.",
+      "example": "SELECT amount AS \"Сумма, руб.\"\nFROM orders;",
+      "task": "Из `orders` выведите номер заказа `id` под заголовком «Номер заказа», а дату `ordered_at` под заголовком «Дата покупки». Сохраните этот порядок и точное написание заголовков.",
+      "solution": "SELECT id AS \"Номер заказа\",\n       ordered_at AS \"Дата покупки\"\nFROM orders;",
+      "hints": [
+        "Псевдоним нужно дать каждому полю отдельно.",
+        "Начните с `id AS \"Номер заказа\"` и после запятой добавьте дату."
+      ],
+      "names": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "ordered_at"
+          ]
+        },
+        "shape": "По строке на заказ. Сохраните пробелы в заголовках."
+      }
+    },
+    {
+      "title": "Что попало в корзины",
+      "topic": "DISTINCT для пар",
+      "tables": [
+        "order_items"
+      ],
+      "theory": "Одна строка `order_items` хранит позицию заказа. Одинаковый товар в разных заказах могли купить по разной цене. `DISTINCT` убирает повторы целой строки результата, поэтому пара «товар и цена» может встретиться лишь раз.",
+      "example": "SELECT DISTINCT product_id, quantity\nFROM order_items;",
+      "task": "Выведите уникальные сочетания номера товара `product_id` и цены покупки `unit_price` из `order_items`. Учитывайте позиции всех заказов. Если цены одного товара различаются, сохраните их все.",
+      "solution": "SELECT DISTINCT product_id, unit_price\nFROM order_items;",
+      "hints": [
+        "Колонки `order_id` и `quantity` не должны влиять на уникальность.",
+        "Поставьте `DISTINCT` один раз перед списком из двух полей."
+      ],
+      "io": {
+        "sources": {
+          "order_items": [
+            "product_id",
+            "unit_price"
+          ]
+        },
+        "shape": "По строке на уникальную пару «товар и цена покупки»."
+      }
+    },
+    {
+      "title": "Календарь регистраций",
+      "topic": "Сортировка дат",
+      "tables": [
+        "customers"
+      ],
+      "theory": "Строки даты вида `ГГГГ-ММ-ДД` сравниваются в календарном порядке. `DESC` ставит новые даты выше старых. Если дата общая, следующий ключ сортировки задаёт порядок внутри дня.",
+      "example": "SELECT id, joined_at FROM customers\nORDER BY joined_at ASC, id DESC;",
+      "task": "Покажите `joined_at`, `id` и `name` из `customers`. Первыми идут последние регистрации. Внутри одной даты ставьте меньший номер покупателя первым.",
+      "solution": "SELECT joined_at, id, name\nFROM customers\nORDER BY joined_at DESC, id ASC;",
+      "hints": [
+        "Для каждого поля в `ORDER BY` можно задать своё направление.",
+        "Поменяйте оба направления сортировки в примере и проверьте порядок выводимых полей."
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "customers": [
+            "id",
+            "name",
+            "joined_at"
+          ]
+        },
+        "shape": "По строке на покупателя, начиная с последних регистраций.",
+        "sort": "Регистрация ↓, затем id ↑"
+      }
+    },
+    {
+      "title": "Вторая страница каталога",
+      "topic": "Постраничная выдача",
+      "tables": [
+        "products"
+      ],
+      "theory": "При постраничной выдаче `LIMIT` задаёт длину страницы, `OFFSET` — сколько строк пропустить. Для страницы номер N нужно пропустить N минус одну полную страницу. Зафиксируйте порядок по уникальному ключу.",
+      "example": "SELECT id FROM products\nORDER BY id\nLIMIT 3 OFFSET 6;",
+      "task": "Покажите вторую страницу каталога `products` по четыре товара на странице. Сортируйте по `id` по возрастанию. Выведите `id`, `name` и `price`.",
+      "solution": "SELECT id, name, price FROM products\nORDER BY id\nLIMIT 4 OFFSET 4;",
+      "hints": [
+        "Пропустите ровно одну страницу, затем возьмите следующую.",
+        "Оба числа в `LIMIT … OFFSET …` равны размеру одной страницы."
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "products": [
+            "id",
+            "name",
+            "price"
+          ]
+        },
+        "shape": "Вторая четвёрка товаров в порядке каталога.",
+        "sort": "id ↑"
+      }
+    },
+    {
+      "title": "Куда исчезла сумма",
+      "topic": "Отладка списка полей",
+      "tables": [
+        "orders"
+      ],
+      "theory": "Слово `AS` перед псевдонимом необязательно. Поэтому пропущенная запятая между полями иногда превращает второе имя в заголовок первого столбца. Выполните заготовку и посмотрите, какие значения оказались под каждым заголовком.",
+      "example": "SELECT status state, id\nFROM orders;",
+      "task": "Исправьте ошибку в запросе. Нужны три отдельных столбца из `orders` — `id`, `amount`, `status`. Верните все заказы под исходными заголовками.",
+      "solution": "SELECT id, amount, status\nFROM orders;",
+      "hints": [
+        "Сравните число полей результата и число имён в первой строке запроса.",
+        "Проверьте, чем разделены `id` и `amount`. Между отдельными полями нужна запятая."
+      ],
+      "names": true,
+      "starter": "SELECT id amount, status\nFROM orders;",
+      "debug": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "По строке на заказ. Сохраните исходные заголовки всех трёх полей."
+      }
+    }
+  ],
+  [
+    {
+      "title": "Ожидают оплаты",
+      "topic": "Отрицание списка",
+      "tables": [
+        "orders"
+      ],
+      "theory": "`NOT IN` исключает перечисленные значения. Скобки собирают список, каждый текстовый элемент заключается в одинарные кавычки. В столбце `status` пропусков нет.",
+      "example": "SELECT id FROM orders\nWHERE status NOT IN ('pending');",
+      "task": "Через `NOT IN` исключите из `orders` оплаченные (`paid`) и отменённые (`cancelled`) заказы. Верните только `id` и `amount` оставшихся.",
+      "solution": "SELECT id, amount FROM orders\nWHERE status NOT IN ('paid', 'cancelled');",
+      "hints": [
+        "Перечислите именно те статусы, которые нужно отбросить.",
+        "Два текста внутри скобок разделяются запятой. Слово `NOT` стоит перед `IN`."
+      ],
+      "need": [
+        "NOT IN"
+      ],
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "По строке на заказ с любым статусом, кроме двух исключённых."
+      }
+    },
+    {
+      "title": "Адреса для рассылки",
+      "topic": "AND и IS NOT NULL",
+      "tables": [
+        "customers"
+      ],
+      "theory": "Для рассылки недостаточно выбрать город. Нужно проверить, указан ли адрес. Условие `IS NOT NULL` истинно для заполненного поля, в том числе для пустой строки. В этом магазине пустые адреса хранятся как `NULL`.",
+      "example": "SELECT name FROM customers\nWHERE city = 'Омск' AND referred_by IS NOT NULL;",
+      "task": "Покажите `name` и `email` покупателей из Москвы или Казани, у которых указан адрес электронной почты. Источник — `customers`.",
+      "solution": "SELECT name, email FROM customers\nWHERE city IN ('Москва', 'Казань')\n  AND email IS NOT NULL;",
+      "hints": [
+        "Город должен быть в списке, а одновременно с этим почта должна быть заполнена.",
+        "Соедините `city IN (…)` и `email IS NOT NULL` через `AND`."
+      ],
+      "io": {
+        "sources": {
+          "customers": [
+            "name",
+            "city",
+            "email"
+          ]
+        },
+        "shape": "По строке на клиента из двух указанных городов с заполненной почтой."
+      }
+    },
+    {
+      "title": "Короткие имена",
+      "topic": "Шаблон фиксированной длины",
+      "tables": [
+        "customers"
+      ],
+      "theory": "В `LIKE` знак `_` соответствует ровно одному символу. Несколько знаков подряд задают длину. Процент `%` допускает произвольное число символов, включая ноль.",
+      "example": "SELECT id, name FROM customers\nWHERE name LIKE 'А___';",
+      "task": "С помощью `LIKE` найдите в `customers` всех покупателей, чьё имя состоит ровно из трёх символов. Выведите `id` и `name`.",
+      "solution": "SELECT id, name FROM customers\nWHERE name LIKE '___';",
+      "hints": [
+        "Не ограничивайте первую букву. Все три позиции могут быть любыми.",
+        "Внутри одинарных кавычек должно быть три подчёркивания и ни одного процента."
+      ],
+      "need": [
+        "LIKE"
+      ],
+      "io": {
+        "sources": {
+          "customers": [
+            "id",
+            "name"
+          ]
+        },
+        "shape": "По строке на покупателя с именем ровно из трёх символов."
+      }
+    },
+    {
+      "title": "Оплаты за март",
+      "topic": "Полуоткрытый интервал",
+      "tables": [
+        "orders"
+      ],
+      "theory": "Для отчёта за месяц удобно задать две границы. Нижняя дата входит в период благодаря `>=`, верхняя исключается оператором `<`. Такие соседние интервалы не пересекаются даже у дат со временем.",
+      "example": "SELECT id FROM orders\nWHERE ordered_at >= '2025-01-01'\n  AND ordered_at < '2025-02-01';",
+      "task": "Верните `id`, `ordered_at` и `amount` только оплаченных заказов за март 2025 года из `orders`. Разместите их от самых ранних к поздним, затем по возрастанию `id`.",
+      "solution": "SELECT id, ordered_at, amount FROM orders\nWHERE ordered_at >= '2025-03-01'\n  AND ordered_at < '2025-04-01'\n  AND status = 'paid'\nORDER BY ordered_at, id;",
+      "hints": [
+        "Начало апреля удобно использовать как верхнюю границу.",
+        "Свяжите три проверки через `AND`. В конце добавьте `ORDER BY ordered_at, id`."
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "ordered_at",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "Только оплаченные заказы марта 2025 года.",
+        "sort": "Дата ↑, затем id ↑"
+      }
+    },
+    {
+      "title": "Пополнить в первую очередь",
+      "topic": "Диапазон и приоритет",
+      "tables": [
+        "products"
+      ],
+      "theory": "Поиск часто сочетают с сортировкой и ограничением выдачи. `WHERE` отбирает строки, `ORDER BY` расставляет приоритеты, `LIMIT` оставляет начало списка.",
+      "example": "SELECT id, stock FROM products\nWHERE stock BETWEEN 1 AND 15\nORDER BY stock DESC LIMIT 2;",
+      "task": "Среди товаров `products` с остатком от 1 до 10 штук включительно найдите два самых дорогих. Покажите `name`, `stock`, `price` по убыванию цены. При равенстве цены первым идёт меньший `id`.",
+      "solution": "SELECT name, stock, price FROM products\nWHERE stock BETWEEN 1 AND 10\nORDER BY price DESC, id\nLIMIT 2;",
+      "hints": [
+        "Нулевой остаток не входит в диапазон.",
+        "Условие проверяет `stock`, основной ключ сортировки — `price DESC`."
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "products": [
+            "id",
+            "name",
+            "price",
+            "stock"
+          ]
+        },
+        "shape": "Два самых дорогих товара с остатком от 1 до 10 включительно.",
+        "sort": "Цена ↓, затем id ↑"
+      }
+    },
+    {
+      "title": "Лишние строки в отчёте",
+      "topic": "Отладка AND и OR",
+      "tables": [
+        "orders"
+      ],
+      "theory": "Оператор `AND` связывает условия сильнее, чем `OR`. Без скобок выражение `A OR B AND C` означает, что для A дополнительная проверка C может вообще не понадобиться.",
+      "example": "SELECT id FROM orders\nWHERE (status = 'paid' OR status = 'pending')\n  AND amount < 2000;",
+      "task": "Исправьте ошибку в логике запроса. Из `orders` нужны оплаченные или отменённые заказы, но в обоих случаях сумма должна быть не меньше 5000. Выведите `id`, `status` и `amount`.",
+      "solution": "SELECT id, status, amount FROM orders\nWHERE (status = 'paid' OR status = 'cancelled')\n  AND amount >= 5000;",
+      "hints": [
+        "Проверьте, не попадают ли в результат оплаченные заказы дешевле 5000.",
+        "Объедините скобками две проверки статуса. Проверку суммы оставьте за скобками."
+      ],
+      "starter": "SELECT id, status, amount FROM orders\nWHERE status = 'paid' OR status = 'cancelled'\n  AND amount >= 5000;",
+      "debug": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "Оба допустимых статуса подчиняются нижней границе суммы."
+      }
+    }
+  ],
+  [
+    {
+      "title": "Почтовый логин",
+      "topic": "SUBSTR и INSTR",
+      "tables": [
+        "customers"
+      ],
+      "theory": "В SQLite `INSTR` находит первую позицию символа, считая с единицы. `SUBSTR` принимает строку, начальную позицию и длину отрезка. Если нужен текст до разделителя, сам разделитель нужно исключить.",
+      "example": "SELECT SUBSTR('abc-def', 1, INSTR('abc-def', '-') - 1);",
+      "task": "Выведите номер покупателя `id` и часть `email` до знака @ для каждого клиента `customers` с указанным адресом. Назовите второй столбец `login`.",
+      "solution": "SELECT id, SUBSTR(email, 1, INSTR(email, '@') - 1) AS login\nFROM customers\nWHERE email IS NOT NULL;",
+      "hints": [
+        "Сначала исключите отсутствующие адреса. Начните извлечение с первого символа.",
+        "Вычтите единицу из `INSTR(email, '@')`, чтобы знак @ не вошёл в логин."
+      ],
+      "names": true,
+      "io": {
+        "sources": {
+          "customers": [
+            "id",
+            "email"
+          ]
+        },
+        "shape": "По строке на клиента с почтой. Логин без знака @ и домена."
+      }
+    },
+    {
+      "title": "Сколько дней с регистрации",
+      "topic": "Разница дат",
+      "tables": [
+        "customers"
+      ],
+      "theory": "`julianday` переводит дату в число дней от одной общей точки отсчёта. Разность двух таких чисел даёт длительность. Для дат без времени можно привести ответ к целому через `CAST(… AS INTEGER)`.",
+      "example": "SELECT CAST(julianday('2025-03-01') - julianday('2025-02-01') AS INTEGER);",
+      "task": "Для каждого покупателя `customers` верните `id` и число дней от `joined_at` до 1 мая 2025 года. День регистрации не прибавляйте. Назовите второй столбец `days`.",
+      "solution": "SELECT id, CAST(julianday('2025-05-01') - julianday(joined_at)\n                AS INTEGER) AS days\nFROM customers;",
+      "hints": [
+        "Из более поздней даты вычтите дату регистрации.",
+        "Используйте разность `julianday('2025-05-01') - julianday(joined_at)` внутри `CAST`."
+      ],
+      "names": true,
+      "io": {
+        "sources": {
+          "customers": [
+            "id",
+            "joined_at"
+          ]
+        },
+        "shape": "По строке на клиента. Число дней должно быть целым."
+      }
+    },
+    {
+      "title": "Выходной или будни",
+      "topic": "STRFTIME и CASE",
+      "tables": [
+        "orders"
+      ],
+      "theory": "Шаблон `%w` функции `strftime` возвращает день недели текстом. Воскресенье обозначается строкой `0`, суббота — `6`. Условие внутри `CASE` позволяет дать дню собственную подпись.",
+      "example": "SELECT id, strftime('%w', ordered_at) AS weekday\nFROM orders;",
+      "task": "Для каждого заказа из `orders` верните `id`, а затем метку «выходной» за субботу или воскресенье и «будни» за остальные дни. Используйте `CASE`.",
+      "solution": "SELECT id, CASE\n  WHEN strftime('%w', ordered_at) IN ('0', '6') THEN 'выходной'\n  ELSE 'будни'\nEND AS day_type\nFROM orders;",
+      "hints": [
+        "Результат `strftime` текстовый. Сравнивайте его с цифрами в кавычках.",
+        "Проверьте два дня через `IN`, затем укажите единственную альтернативу после `ELSE`."
+      ],
+      "need": [
+        "CASE"
+      ],
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "ordered_at"
+          ]
+        },
+        "shape": "По строке на заказ. Выведите «будни» или «выходной»."
+      }
+    },
+    {
+      "title": "Сумма с доставкой",
+      "topic": "CASE в арифметике",
+      "tables": [
+        "orders"
+      ],
+      "theory": "`CASE` возвращает одно значение на строку. Если это число, его можно прибавить к сумме заказа. Интервалы проверяются сверху вниз до первого верного условия.",
+      "example": "SELECT id, amount - CASE WHEN amount >= 3000 THEN 300 ELSE 0 END\nFROM orders;",
+      "task": "Для каждого заказа `orders` покажите `id` и итоговую сумму с доставкой. При `amount` от 5000 доставка бесплатна, от 2000 до 4999 стоит 200, ниже 2000 стоит 400. Назовите сумму `total`.",
+      "solution": "SELECT id, amount + CASE\n  WHEN amount >= 5000 THEN 0\n  WHEN amount >= 2000 THEN 200\n  ELSE 400\nEND AS total\nFROM orders;",
+      "hints": [
+        "Начните проверку с самых крупных заказов.",
+        "Прибавьте к `amount` выражение `CASE`, которое возвращает стоимость доставки. Псевдоним ставится после `END`."
+      ],
+      "names": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "amount"
+          ]
+        },
+        "shape": "По строке на заказ. Покажите сумму вместе с доставкой в рублях."
+      }
+    },
+    {
+      "title": "Недостача или излишек",
+      "topic": "ABS и отклонения",
+      "tables": [
+        "products"
+      ],
+      "theory": "Если нужно узнать расстояние до цели, знак разности можно убрать через `ABS`. Например, при цели 10 остатки 7 и 13 дают одинаковое отклонение 3.",
+      "example": "SELECT id, ABS(price - 3000) AS gap\nFROM products;",
+      "task": "Целевой остаток каждого товара — 10 штук. Из `products` выведите `name`, `stock` и абсолютное отклонение от цели. Сначала покажите самые большие отклонения. При равенстве сортируйте по возрастанию `id`.",
+      "solution": "SELECT name, stock, ABS(stock - 10) AS gap\nFROM products\nORDER BY gap DESC, id;",
+      "hints": [
+        "Из остатка вычтите 10, затем возьмите модуль.",
+        "Назовите вычисление `gap` и используйте это имя в `ORDER BY`."
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "products": [
+            "id",
+            "name",
+            "stock"
+          ]
+        },
+        "shape": "По строке на товар. Отклонение от 10 неотрицательно.",
+        "sort": "Отклонение ↓, затем id ↑"
+      }
+    },
+    {
+      "title": "Куда пропали копейки",
+      "topic": "Отладка целочисленного деления",
+      "tables": [
+        "products"
+      ],
+      "theory": "Когда оба аргумента деления целые, SQLite отбрасывает дробную часть ещё до вызова `ROUND`. Достаточно использовать одно вещественное число, чтобы сохранить дробь до округления.",
+      "example": "SELECT 10 / 4 AS whole, 10 / 4.0 AS fraction;",
+      "task": "Исправьте ошибку округления. Для каждого товара из `products` выведите `id` и одну седьмую цены `price`, округлённую до двух знаков. Заголовок второй колонки — `part`.",
+      "solution": "SELECT id, ROUND(price / 7.0, 2) AS part\nFROM products;",
+      "hints": [
+        "Проверьте результат для цены 3500, затем для цены 1800. Ошибка заметна не на каждой строке.",
+        "Используйте делитель `7.0` вместо целого числа."
+      ],
+      "starter": "SELECT id, ROUND(price / 7, 2) AS part\nFROM products;",
+      "names": true,
+      "debug": true,
+      "io": {
+        "sources": {
+          "products": [
+            "id",
+            "price"
+          ]
+        },
+        "shape": "По строке на товар. Дробную часть округлите до сотых."
+      }
+    }
+  ],
+  [
+    {
+      "title": "География клиентов",
+      "topic": "Группировка по городу",
+      "tables": [
+        "customers"
+      ],
+      "theory": "Агрегаты можно комбинировать. Разность между числом всех записей `COUNT(*)` и числом заполненных значений `COUNT(email)` показывает число пропусков внутри группы.",
+      "example": "SELECT COUNT(*) - COUNT(referred_by) AS organic\nFROM customers;",
+      "task": "Для каждого города из `customers` выведите `city`, общее число покупателей и число покупателей без `email`. Включите города без пропусков. Отсортируйте по названию города по возрастанию.",
+      "solution": "SELECT city, COUNT(*) AS people,\n       COUNT(*) - COUNT(email) AS missing\nFROM customers\nGROUP BY city\nORDER BY city;",
+      "hints": [
+        "Не фильтруйте строки по `email`. Для отчёта нужны обе группы покупателей.",
+        "Вычтите `COUNT(email)` из `COUNT(*)` отдельно в каждом городе."
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "customers": [
+            "city",
+            "email"
+          ]
+        },
+        "shape": "По строке на город. Укажите общее число клиентов и число пропусков, включая 0.",
+        "sort": "Город ↑"
+      }
+    },
+    {
+      "title": "Разброс цен",
+      "topic": "MAX минус MIN",
+      "tables": [
+        "products"
+      ],
+      "theory": "Разница между максимумом и минимумом описывает размах значений. Если в категории всего один товар, его максимальная и минимальная цены совпадают. Условие на число товаров задаётся после группировки.",
+      "example": "SELECT MAX(stock) - MIN(stock) AS span\nFROM products;",
+      "task": "Для категорий в `products` с двумя или более товарами верните `category` и разницу между максимальной и минимальной ценами. Выведите больший разброс первым, при совпадении — по названию категории по возрастанию.",
+      "solution": "SELECT category, MAX(price) - MIN(price) AS span\nFROM products\nGROUP BY category\nHAVING COUNT(*) >= 2\nORDER BY span DESC, category;",
+      "hints": [
+        "Посчитайте разброс в каждой категории и дайте ему имя `span`.",
+        "Проверяйте число строк через `HAVING COUNT(*) >= 2`."
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "products": [
+            "category",
+            "price"
+          ]
+        },
+        "shape": "По строке на категорию с двумя и более товарами.",
+        "sort": "Разброс цен ↓, затем категория ↑"
+      }
+    },
+    {
+      "title": "Цена одной штуки",
+      "topic": "Средневзвешенная цена",
+      "tables": [
+        "order_items"
+      ],
+      "theory": "Строка позиции может содержать несколько штук. При средней цене одной штуки каждую цену нужно учесть столько раз, сколько штук купили. Для этого разделите общую стоимость на общее количество.",
+      "example": "SELECT SUM(quantity * unit_price) AS cost,\n       SUM(quantity) AS units\nFROM order_items;",
+      "task": "По всем позициям `order_items` независимо от статуса заказа найдите среднюю цену одной штуки с учётом `quantity`. Верните одно число, округлённое до двух знаков.",
+      "solution": "SELECT ROUND(1.0 * SUM(quantity * unit_price) / SUM(quantity), 2) AS mean_price\nFROM order_items;",
+      "hints": [
+        "Простой `AVG(unit_price)` придаёт одинаковый вес позициям с разным количеством.",
+        "Разделите первое выражение из примера на второе. Умножьте числитель на `1.0` до деления."
+      ],
+      "io": {
+        "sources": {
+          "order_items": [
+            "quantity",
+            "unit_price"
+          ]
+        },
+        "shape": "Одно число. Цена одной штуки с учётом количества, округлённая до сотых."
+      }
+    },
+    {
+      "title": "Состояние заказов",
+      "topic": "Агрегат с FILTER",
+      "tables": [
+        "orders"
+      ],
+      "theory": "Оговорка `FILTER (WHERE …)` отбирает строки для конкретного агрегата. Так в одной группе можно посчитать несколько независимых показателей. В отличие от `SUM`, функция `COUNT` вернёт ноль и для пустой выборки.",
+      "example": "SELECT COUNT(*) FILTER (WHERE status = 'pending') AS waiting\nFROM orders;",
+      "task": "Для каждого `customer_id` из `orders` выведите его номер, число оплаченных и число отменённых заказов. Оставьте и тех, у кого оба числа равны нулю. Используйте `FILTER`.",
+      "solution": "SELECT customer_id,\n       COUNT(*) FILTER (WHERE status = 'paid') AS paid_n,\n       COUNT(*) FILTER (WHERE status = 'cancelled') AS cancelled_n\nFROM orders\nGROUP BY customer_id;",
+      "hints": [
+        "Потребуется два отдельных счётчика и одна общая группировка.",
+        "У каждого `COUNT(*)` напишите свой `FILTER`, не используйте общий `WHERE`."
+      ],
+      "need": [
+        "FILTER"
+      ],
+      "io": {
+        "sources": {
+          "orders": [
+            "customer_id",
+            "status"
+          ]
+        },
+        "shape": "По строке на клиента с заказами. Оба счётчика могут быть нулевыми."
+      }
+    },
+    {
+      "title": "Дни с высоким спросом",
+      "topic": "Группировка по дате",
+      "tables": [
+        "orders"
+      ],
+      "theory": "Если дать результату агрегата короткое имя, по нему удобно сортировать. При равенстве сумм дополнительный ключ помогает получить воспроизводимую пятёрку.",
+      "example": "SELECT ordered_at, COUNT(*) AS n FROM orders\nGROUP BY ordered_at\nORDER BY n DESC, ordered_at;",
+      "task": "По оплаченным заказам `orders` найдите пять дат с самой большой выручкой. Выведите дату `ordered_at` и сумму оплат за день. Покажите суммы по убыванию, при равенстве ставьте более раннюю дату первой.",
+      "solution": "SELECT ordered_at, SUM(amount) AS revenue\nFROM orders WHERE status = 'paid'\nGROUP BY ordered_at\nORDER BY revenue DESC, ordered_at\nLIMIT 5;",
+      "hints": [
+        "Сначала отберите `paid`, затем посчитайте итог дня.",
+        "Используйте `SUM(amount)` в каждой группе и ограничьте уже отсортированные итоги пятью строками."
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "ordered_at",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "До пяти дат с наибольшей выручкой.",
+        "sort": "Выручка ↓, затем дата ↑"
+      }
+    },
+    {
+      "title": "Ошибка в пороге выручки",
+      "topic": "Отладка WHERE и HAVING",
+      "tables": [
+        "orders",
+        "products"
+      ],
+      "theory": "До группировки значение `SUM` ещё неизвестно. Фильтр по отдельному заказу относится к `WHERE`, а проверка суммы нескольких заказов — к `HAVING`.",
+      "example": "SELECT category, COUNT(*) AS n\nFROM products GROUP BY category\nHAVING COUNT(*) > 1;",
+      "task": "Исправьте ошибку в фильтре. Из `orders` выведите `customer_id` и общую сумму его оплаченных заказов только для клиентов, у которых эта сумма больше 10 000 рублей. Используйте `HAVING`.",
+      "solution": "SELECT customer_id, SUM(amount) AS total\nFROM orders WHERE status = 'paid'\nGROUP BY customer_id\nHAVING SUM(amount) > 10000;",
+      "hints": [
+        "При проверке статуса достаточно одной строки. Для сравнения суммы с порогом нужны все строки клиента.",
+        "Перенесите условие `SUM(amount) > 10000` за `GROUP BY`, оставив проверку статуса перед группировкой."
+      ],
+      "need": [
+        "HAVING"
+      ],
+      "starter": "SELECT customer_id, SUM(amount) AS total\nFROM orders\nWHERE status = 'paid' AND SUM(amount) > 10000\nGROUP BY customer_id;",
+      "debug": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "customer_id",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "По строке на клиента с суммой оплат строго больше 10 000 ₽."
+      }
+    }
+  ],
+  [
+    {
+      "title": "Покупки в день регистрации",
+      "topic": "Связь с проверкой дат",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "theory": "В `ON` можно проверять несколько условий сразу. Один предикат связывает заказ с нужным клиентом, второй сравнивает события в этих двух строках.",
+      "example": "SELECT c.name, o.id FROM customers c\nJOIN orders o ON o.customer_id = c.id\n AND o.ordered_at > c.joined_at;",
+      "task": "Найдите оплаченные заказы, сделанные ровно в день регистрации покупателя. Верните номер заказа `orders.id`, имя покупателя `customers.name` и сумму `amount`.",
+      "solution": "SELECT o.id, c.name, o.amount\nFROM customers c JOIN orders o\n  ON o.customer_id = c.id AND o.ordered_at = c.joined_at\nWHERE o.status = 'paid';",
+      "hints": [
+        "Сравните `ordered_at` и `joined_at` внутри подходящей пары.",
+        "Поменяйте условие на равенство дат и отберите статус `paid`."
+      ],
+      "io": {
+        "sources": {
+          "customers": [
+            "id",
+            "name",
+            "joined_at"
+          ],
+          "orders": [
+            "id",
+            "customer_id",
+            "ordered_at",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "По строке на оплату, дата которой совпадает с регистрацией."
+      }
+    },
+    {
+      "title": "Изменившиеся цены",
+      "topic": "Сравнение связанных строк",
+      "tables": [
+        "order_items",
+        "products"
+      ],
+      "theory": "В `products.price` записана сегодняшняя цена, а `order_items.unit_price` фиксирует цену одной штуки в момент оформления. Разность этих значений может быть положительной или отрицательной.",
+      "example": "SELECT i.order_id, p.name, i.unit_price\nFROM order_items i JOIN products p ON p.id = i.product_id;",
+      "task": "Среди позиций всех заказов найдите те, где цена покупки отличается от текущей. Верните `order_id`, название товара и разницу «цена покупки минус текущая цена» за одну штуку.",
+      "solution": "SELECT i.order_id, p.name, i.unit_price - p.price AS delta\nFROM order_items i JOIN products p ON p.id = i.product_id\nWHERE i.unit_price <> p.price;",
+      "hints": [
+        "Достаточно связать позиции с товарами. Таблица заказов здесь не нужна.",
+        "Используйте `<>` для сравнения двух цен. Разницу считайте без умножения на `quantity`."
+      ],
+      "io": {
+        "sources": {
+          "order_items": [
+            "order_id",
+            "product_id",
+            "unit_price"
+          ],
+          "products": [
+            "id",
+            "name",
+            "price"
+          ]
+        },
+        "shape": "По строке на позицию с отличающейся ценой. Сохраните знак разницы."
+      }
+    },
+    {
+      "title": "Пары земляков",
+      "topic": "Соединение по неравенству",
+      "tables": [
+        "customers"
+      ],
+      "theory": "Самосоединение позволяет сравнить двух покупателей. У пары A и Б есть отражение Б и A. Условие `a.id < b.id` оставляет ровно одну версию пары и одновременно исключает строку, сравниваемую с самой собой.",
+      "example": "SELECT a.id, b.id FROM customers a\nJOIN customers b ON a.id < b.id\nWHERE a.referred_by = b.referred_by;",
+      "task": "Для каждого города из `customers` найдите все пары разных покупателей, проживающих в нём. Покажите город, меньший `id` и больший `id`. Каждая пара нужна один раз.",
+      "solution": "SELECT a.city, a.id AS first_id, b.id AS second_id\nFROM customers a JOIN customers b\n  ON a.city = b.city AND a.id < b.id;",
+      "hints": [
+        "Дайте двум копиям таблицы разные псевдонимы.",
+        "Оставьте неравенство номеров из примера, а сравнение дат замените сравнением городов."
+      ],
+      "io": {
+        "sources": {
+          "customers": [
+            "id",
+            "city"
+          ]
+        },
+        "shape": "По строке на уникальную пару в городе. Меньший id перед большим."
+      }
+    },
+    {
+      "title": "Приглашения по городам",
+      "topic": "LEFT JOIN с условием",
+      "tables": [
+        "customers"
+      ],
+      "theory": "Дополнительное условие внутри `ON` ограничивает совпадения справа. `LEFT JOIN` сохраняет пригласившего клиента слева даже тогда, когда ни один приглашённый не подходит.",
+      "example": "SELECT a.id, b.name FROM customers a\nLEFT JOIN customers b ON b.referred_by = a.id;",
+      "task": "Для каждого покупателя из `customers` верните `id` и число приглашённых им людей из других городов. Учитывайте только прямые приглашения. При отсутствии совпадений покажите 0.",
+      "solution": "SELECT a.id, COUNT(b.id) AS other_cities\nFROM customers a LEFT JOIN customers b\n  ON b.referred_by = a.id AND b.city <> a.city\nGROUP BY a.id;",
+      "hints": [
+        "Сравните города в `ON`, иначе условие отбросит покупателей без приглашённых.",
+        "После группировки по `a.id` считайте только заполненные `b.id`."
+      ],
+      "io": {
+        "sources": {
+          "customers": [
+            "id",
+            "city",
+            "referred_by"
+          ]
+        },
+        "shape": "Все клиенты. Если приглашённых из других городов нет, укажите 0."
+      }
+    },
+    {
+      "title": "Охват категорий",
+      "topic": "Цепочка из четырёх таблиц",
+      "tables": [
+        "customers",
+        "orders",
+        "order_items",
+        "products"
+      ],
+      "theory": "Чтобы связать город клиента с категорией товара, пройдите через заказ и его позиции. После такого соединения один клиент может появиться много раз в одной категории. `COUNT(DISTINCT …)` учитывает его только раз.",
+      "example": "SELECT c.city, i.product_id FROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN order_items i ON i.order_id = o.id;",
+      "task": "Для каждой пары «город — категория», в которой есть оплаченные покупки, выведите `city`, `category` и число разных покупателей. Свяжите `customers`, `orders`, `order_items` и `products`.",
+      "solution": "SELECT c.city, p.category, COUNT(DISTINCT c.id) AS buyers\nFROM customers c JOIN orders o ON o.customer_id = c.id\nJOIN order_items i ON i.order_id = o.id\nJOIN products p ON p.id = i.product_id\nWHERE o.status = 'paid'\nGROUP BY c.city, p.category;",
+      "hints": [
+        "Добавьте к примеру таблицу `products` и фильтр по статусу заказа.",
+        "Группируйте сразу по двум полям. Внутри каждой группы считайте уникальные `c.id`."
+      ],
+      "io": {
+        "sources": {
+          "customers": [
+            "id",
+            "city"
+          ],
+          "orders": [
+            "id",
+            "customer_id",
+            "status"
+          ],
+          "order_items": [
+            "order_id",
+            "product_id"
+          ],
+          "products": [
+            "id",
+            "category"
+          ]
+        },
+        "shape": "По строке на пару «город и категория». Один покупатель считается один раз в паре."
+      }
+    },
+    {
+      "title": "Заказ удвоился",
+      "topic": "Отладка повторяющихся сумм",
+      "tables": [
+        "orders",
+        "order_items"
+      ],
+      "theory": "При соединении с позициями заказ из трёх строк появится трижды. Суммирование полной суммы заказа на каждой позиции завысит итог. При этом `SUM(DISTINCT amount)` может случайно склеить разные покупки на одну сумму.",
+      "example": "SELECT o.id, COUNT(*) AS line_count\nFROM orders o JOIN order_items i ON i.order_id = o.id\nGROUP BY o.id;",
+      "task": "Исправьте ошибку завышенной выручки. Для каждого клиента с оплаченными заказами выведите `customer_id` и сумму оплат. Каждая покупка должна попасть в итог один раз.",
+      "solution": "SELECT customer_id, SUM(amount) AS revenue\nFROM orders WHERE status = 'paid'\nGROUP BY customer_id;",
+      "hints": [
+        "Посмотрите, сколько строк возвращает соединение для заказа 101.",
+        "Все нужные поля уже есть в `orders`. Уберите соединение, которое размножает строки."
+      ],
+      "starter": "SELECT o.customer_id, SUM(o.amount) AS revenue\nFROM orders o\nJOIN order_items i ON i.order_id = o.id\nWHERE o.status = 'paid'\nGROUP BY o.customer_id;",
+      "debug": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "customer_id",
+            "status",
+            "amount"
+          ],
+          "order_items": [
+            "order_id"
+          ]
+        },
+        "shape": "По строке на клиента с оплатами. Каждую оплату учтите ровно один раз."
+      }
+    }
+  ],
+  [
+    {
+      "title": "И оплата, и отмена",
+      "topic": "Пересечение через INTERSECT",
+      "tables": [
+        "orders"
+      ],
+      "theory": "`INTERSECT` возвращает уникальные строки, которые встречаются в обоих результатах. Списки должны содержать одинаковое число столбцов. Для поиска общих покупателей достаточно оставить в обоих списках только их номера.",
+      "example": "SELECT customer_id FROM orders WHERE amount < 2000\nINTERSECT\nSELECT customer_id FROM orders WHERE amount > 5000;",
+      "task": "Через `INTERSECT` найдите в `orders` клиентов, у которых есть и оплаченный заказ, и отменённый. Верните каждый `customer_id` один раз.",
+      "solution": "SELECT customer_id FROM orders WHERE status = 'paid'\nINTERSECT\nSELECT customer_id FROM orders WHERE status = 'cancelled';",
+      "hints": [
+        "Одну запись нельзя одновременно считать и оплатой, и отменой. Сделайте две выборки.",
+        "В первой части отберите `paid`, во второй — `cancelled`. В обеих выведите только `customer_id`."
+      ],
+      "need": [
+        "INTERSECT"
+      ],
+      "io": {
+        "sources": {
+          "orders": [
+            "customer_id",
+            "status"
+          ]
+        },
+        "shape": "Уникальные номера покупателей, у которых встречаются оба статуса."
+      }
+    },
+    {
+      "title": "Кто не вернулся весной",
+      "topic": "Разность через EXCEPT",
+      "tables": [
+        "orders"
+      ],
+      "theory": "`EXCEPT` оставляет уникальные строки из первого списка, если таких строк нет во втором. Здесь важен порядок частей. Перестановка местами меняет вопрос.",
+      "example": "SELECT customer_id FROM orders WHERE status = 'paid'\nEXCEPT\nSELECT customer_id FROM orders WHERE status = 'pending';",
+      "task": "Используйте `EXCEPT`. Из `orders` получите `customer_id` клиентов, оплативших хотя бы один заказ в феврале 2025 года, но не оплативших ни одного в марте 2025 года.",
+      "solution": "SELECT customer_id FROM orders\nWHERE status = 'paid' AND strftime('%Y-%m', ordered_at) = '2025-02'\nEXCEPT\nSELECT customer_id FROM orders\nWHERE status = 'paid' AND strftime('%Y-%m', ordered_at) = '2025-03';",
+      "hints": [
+        "Вычтите список плательщиков марта из списка плательщиков февраля.",
+        "Для выделения месяца используйте `strftime('%Y-%m', ordered_at)`. В обеих частях проверьте статус."
+      ],
+      "need": [
+        "EXCEPT"
+      ],
+      "io": {
+        "sources": {
+          "orders": [
+            "customer_id",
+            "ordered_at",
+            "status"
+          ]
+        },
+        "shape": "Уникальные номера покупателей с оплатой в феврале и без оплаты в марте."
+      }
+    },
+    {
+      "title": "Последний чек",
+      "topic": "Подзапрос в SELECT",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "theory": "Связанный подзапрос в списке полей вычисляет значение для текущей строки внешнего запроса. В SQLite скалярный подзапрос при отсутствии строк возвращает `NULL`. Сортировка и `LIMIT 1` явно указывают, какую строку взять.",
+      "example": "SELECT c.id, (\n  SELECT o.id FROM orders o\n  WHERE o.customer_id = c.id\n  ORDER BY o.ordered_at, o.id LIMIT 1\n) AS first_order\nFROM customers c;",
+      "task": "Для каждого покупателя выведите `customers.id` и сумму последнего оплаченного заказа. При совпадении дат возьмите заказ с большим `orders.id`. Оставьте `NULL` у клиентов без оплат.",
+      "solution": "SELECT c.id, (\n  SELECT o.amount FROM orders o\n  WHERE o.customer_id = c.id AND o.status = 'paid'\n  ORDER BY o.ordered_at DESC, o.id DESC LIMIT 1\n) AS last_amount\nFROM customers c;",
+      "hints": [
+        "Сумма самого позднего заказа не обязательно совпадает с наибольшей суммой.",
+        "В подзапросе верните `amount`, проверьте статус и отсортируйте оба ключа по убыванию."
+      ],
+      "io": {
+        "sources": {
+          "customers": [
+            "id"
+          ],
+          "orders": [
+            "id",
+            "customer_id",
+            "ordered_at",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "Все покупатели. Для клиента без оплат укажите NULL."
+      }
+    },
+    {
+      "title": "Заказы крупнее обычного",
+      "topic": "Среднее внутри подзапроса",
+      "tables": [
+        "orders"
+      ],
+      "theory": "Чтобы сравнить покупку с обычным чеком конкретного клиента, подзапрос должен видеть его номер из внешней строки. Условия статуса важно применять и к сравниваемой покупке, и к выборке, по которой берётся среднее.",
+      "example": "SELECT a.id FROM orders a\nWHERE a.amount > (\n  SELECT AVG(b.amount) FROM orders b\n  WHERE b.customer_id = a.customer_id\n);",
+      "task": "Найдите оплаченные заказы со строго большей суммой, чем средняя сумма всех оплат этого же клиента. Текущий заказ входит в среднее. Выведите `id`, `customer_id` и `amount` из `orders`.",
+      "solution": "SELECT a.id, a.customer_id, a.amount FROM orders a\nWHERE a.status = 'paid' AND a.amount > (\n  SELECT AVG(b.amount) FROM orders b\n  WHERE b.customer_id = a.customer_id AND b.status = 'paid'\n);",
+      "hints": [
+        "Сначала запустите пример. В нём участвуют заказы любого статуса.",
+        "У каждой копии таблицы нужна своя проверка `status`. Среднее не округляйте."
+      ],
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "customer_id",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "По строке на оплату строго выше среднего этого клиента."
+      }
+    },
+    {
+      "title": "Сравнение дневных итогов",
+      "topic": "CTE для повторного использования",
+      "tables": [
+        "orders"
+      ],
+      "theory": "К одному результату `WITH` можно обратиться несколько раз в рамках одного запроса. Так удобно сначала вычислить выручку по дням, затем сравнить каждый день со средним результатом всех дней продаж.",
+      "example": "WITH daily AS (\n  SELECT ordered_at, COUNT(*) AS n FROM orders GROUP BY ordered_at\n)\nSELECT * FROM daily WHERE n = (SELECT MAX(n) FROM daily);",
+      "task": "С помощью `WITH` найдите дни, когда сумма оплаченных заказов была строго выше средней дневной выручки. В среднее включите только даты с оплатами. Выведите дату и выручку, от ранних дат к поздним.",
+      "solution": "WITH daily AS (\n  SELECT ordered_at, SUM(amount) AS revenue\n  FROM orders WHERE status = 'paid' GROUP BY ordered_at\n)\nSELECT ordered_at, revenue FROM daily\nWHERE revenue > (SELECT AVG(revenue) FROM daily)\nORDER BY ordered_at;",
+      "hints": [
+        "Посчитайте сумму `amount` отдельно для каждой даты с оплатами.",
+        "Во внешнем `WHERE` сравните `revenue` с результатом `SELECT AVG(revenue) FROM daily`."
+      ],
+      "need": [
+        "WITH"
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "ordered_at",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "По строке на день, выручка которого строго выше средней дневной.",
+        "sort": "Дата ↑"
+      }
+    },
+    {
+      "title": "Ловушка с NULL",
+      "topic": "Отладка NOT IN",
+      "tables": [
+        "customers"
+      ],
+      "theory": "Если в подзапросе для `NOT IN` есть `NULL`, то для номера без совпадения проверка даёт неизвестное значение. `WHERE` пропускает только истинные условия. Отфильтруйте пропуски в подзапросе или используйте `NOT EXISTS`.",
+      "example": "SELECT 7 NOT IN (2, 3, NULL) AS unknown,\n       7 NOT IN (2, 3) AS known;",
+      "task": "Исправьте ошибку в запросе. Найдите в `customers` всех покупателей, которые никого не пригласили. Выведите `id` и `name`. Пропуск в поле `referred_by` означает, что у человека нет пригласившего.",
+      "solution": "SELECT id, name FROM customers\nWHERE id NOT IN (\n  SELECT referred_by FROM customers WHERE referred_by IS NOT NULL\n);",
+      "hints": [
+        "Выполните внутренний запрос отдельно. Какие значения мешают сравнению?",
+        "Внутри скобок добавьте `WHERE referred_by IS NOT NULL`. Внешняя выборка должна сохранить всех кандидатов."
+      ],
+      "starter": "SELECT id, name FROM customers\nWHERE id NOT IN (SELECT referred_by FROM customers);",
+      "debug": true,
+      "io": {
+        "sources": {
+          "customers": [
+            "id",
+            "name",
+            "referred_by"
+          ]
+        },
+        "shape": "По строке на покупателя без приглашённых. Учтите пропуски в ссылках."
+      }
+    }
+  ],
+  [
+    {
+      "title": "Ожидание новой покупки",
+      "topic": "Следующая строка через LEAD",
+      "tables": [
+        "orders"
+      ],
+      "theory": "`LEAD` берёт значение из следующей строки окна. После фильтрации останутся только оплаты, поэтому и следующая строка будет оплатой. За последней покупкой строк нет, и разность с `NULL` тоже даёт `NULL`.",
+      "example": "SELECT id, LEAD(amount) OVER (\n  PARTITION BY customer_id ORDER BY ordered_at, id\n) AS next_amount FROM orders;",
+      "task": "Для каждого оплаченного заказа выведите `id` и число дней до следующего оплаченного заказа того же клиента. Используйте `LEAD`. При одинаковых датах меньший `id` идёт первым. Для последней покупки оставьте `NULL`.",
+      "solution": "SELECT id, julianday(LEAD(ordered_at) OVER (\n  PARTITION BY customer_id ORDER BY ordered_at, id\n)) - julianday(ordered_at) AS wait_days\nFROM orders WHERE status = 'paid';",
+      "hints": [
+        "Сначала получите дату следующей оплаты в окне своего клиента.",
+        "Переведите обе даты в `julianday` и вычтите текущую из следующей. Не заменяйте `NULL` нулём."
+      ],
+      "need": [
+        "LEAD"
+      ],
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "customer_id",
+            "ordered_at",
+            "status"
+          ]
+        },
+        "shape": "По строке на оплату. Дни до следующей оплаты клиента или NULL."
+      }
+    },
+    {
+      "title": "Относительно первой покупки",
+      "topic": "FIRST_VALUE",
+      "tables": [
+        "orders"
+      ],
+      "theory": "`FIRST_VALUE` повторяет значение первой строки рамки окна. При сортировке от раннего заказа к позднему и рамке от начала раздела можно сравнивать все покупки с одной исходной точкой.",
+      "example": "SELECT id, FIRST_VALUE(ordered_at) OVER (\n  PARTITION BY customer_id ORDER BY ordered_at, id\n) AS first_date FROM orders;",
+      "task": "Для каждой оплаты выведите `id` заказа и разницу «сумма этой оплаты минус сумма первой оплаты клиента». Используйте `FIRST_VALUE`. Упорядочьте окно по дате и `id` по возрастанию. Для первой оплаты ожидается 0.",
+      "solution": "SELECT id, amount - FIRST_VALUE(amount) OVER (\n  PARTITION BY customer_id ORDER BY ordered_at, id\n) AS delta\nFROM orders WHERE status = 'paid';",
+      "hints": [
+        "Сначала отберите только оплаченные заказы.",
+        "Передайте `amount` в `FIRST_VALUE`. Вычитайте вычисленное значение из текущей суммы."
+      ],
+      "need": [
+        "FIRST_VALUE"
+      ],
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "customer_id",
+            "ordered_at",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "По строке на оплату. Для первой оплаты каждого покупателя разница равна 0."
+      }
+    },
+    {
+      "title": "Ценовые группы",
+      "topic": "NTILE для сегментации",
+      "tables": [
+        "products"
+      ],
+      "theory": "`NTILE(n)` делит упорядоченные строки на n групп близкой численности. Номера начинаются с единицы. Если строк поровну не хватает, более крупные группы идут первыми. Равные цены могут оказаться по разные стороны границы.",
+      "example": "SELECT id, NTILE(2) OVER (ORDER BY stock, id) AS half\nFROM products;",
+      "task": "Разделите товары `products` через `NTILE` на четыре группы по возрастанию цены. При равной цене первым идёт меньший `id`. Выведите номер товара, цену и номер группы в той же сортировке.",
+      "solution": "SELECT id, price, NTILE(4) OVER (ORDER BY price, id) AS quartile\nFROM products ORDER BY price, id;",
+      "hints": [
+        "Для одинаковых цен используйте `id` вторым ключом сортировки.",
+        "Передайте 4 в `NTILE`. Повторите порядок окна во внешнем `ORDER BY`."
+      ],
+      "need": [
+        "NTILE"
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "products": [
+            "id",
+            "price"
+          ]
+        },
+        "shape": "По строке на товар. Номер ценовой группы от 1 до 4.",
+        "sort": "Цена ↑, затем id ↑"
+      }
+    },
+    {
+      "title": "Доля доступных цен",
+      "topic": "Накопленная доля CUME_DIST",
+      "tables": [
+        "products"
+      ],
+      "theory": "`CUME_DIST` показывает долю строк, которые в сортировке окна находятся раньше текущей строки или имеют такое же значение. При сортировке по цене от низкой к высокой это доля товаров не дороже текущего.",
+      "example": "SELECT id, CUME_DIST() OVER (ORDER BY stock) AS fraction\nFROM products;",
+      "task": "Для каждого товара `products` верните `id` и процент всего каталога с ценой не выше цены этого товара. Совпадающие цены должны дать одинаковый процент. Используйте `CUME_DIST`, округлите до двух знаков.",
+      "solution": "SELECT id, ROUND(100.0 * CUME_DIST() OVER (ORDER BY price), 2) AS pct\nFROM products;",
+      "hints": [
+        "В окне должны быть все товары. Используйте только один ключ сортировки.",
+        "Умножьте результат `CUME_DIST() OVER (ORDER BY price)` на 100 до округления."
+      ],
+      "need": [
+        "CUME_DIST"
+      ],
+      "io": {
+        "sources": {
+          "products": [
+            "id",
+            "price"
+          ]
+        },
+        "shape": "По строке на товар. Процент до сотых, одинаковая цена даёт одинаковую долю."
+      }
+    },
+    {
+      "title": "Подытог за неделю",
+      "topic": "RANGE по календарным дням",
+      "tables": [
+        "orders"
+      ],
+      "theory": "`ROWS` считает строки, а `RANGE` измеряет расстояние по значению ключа сортировки. Для рамки в днях задайте единственный числовой ключ `julianday(ordered_at)`. Все покупки в одну дату попадут в одну и ту же рамку.",
+      "example": "SELECT id, COUNT(*) OVER (\n  ORDER BY julianday(ordered_at)\n  RANGE BETWEEN 2 PRECEDING AND CURRENT ROW\n) AS orders_3d FROM orders;",
+      "task": "Для каждого оплаченного заказа из `orders` выведите `id` и сумму всех оплат магазина за этот календарный день и шесть предыдущих дней. Через `RANGE` включите все оплаты той же даты независимо от их `id`.",
+      "solution": "SELECT id, SUM(amount) OVER (\n  ORDER BY julianday(ordered_at)\n  RANGE BETWEEN 6 PRECEDING AND CURRENT ROW\n) AS revenue_7d\nFROM orders WHERE status = 'paid';",
+      "hints": [
+        "Отфильтруйте статусы через `WHERE`. В окно входят все клиенты сразу.",
+        "Замените счётчик примера на `SUM(amount)` и измените расстояние до начала рамки с 2 на 6."
+      ],
+      "need": [
+        "RANGE"
+      ],
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "ordered_at",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "По строке на оплату. Сумма за семь календарных дней, включая всю текущую дату."
+      }
+    },
+    {
+      "title": "Почему последняя сумма меняется",
+      "topic": "Отладка LAST_VALUE",
+      "tables": [
+        "orders"
+      ],
+      "theory": "При наличии `ORDER BY` стандартная рамка окна обычно заканчивается на текущей группе равных значений. `LAST_VALUE` читает последнюю строку рамки. Чтобы видеть конец всего раздела, задайте дальнюю границу явно.",
+      "example": "SELECT id, LAST_VALUE(amount) OVER (\n  ORDER BY ordered_at, id\n  ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING\n) AS final_amount FROM orders;",
+      "task": "Исправьте ошибку в рамке `LAST_VALUE`. Для каждого оплаченного заказа покажите его `id` и сумму самой последней оплаты этого клиента за всё время. При одной дате последним идёт больший `id`. Сохраните `LAST_VALUE`.",
+      "solution": "SELECT id, LAST_VALUE(amount) OVER (\n  PARTITION BY customer_id ORDER BY ordered_at, id\n  ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING\n) AS last_amount\nFROM orders WHERE status = 'paid';",
+      "hints": [
+        "У одного клиента значение последней оплаты должно повторяться во всех его строках.",
+        "После сортировки внутри окна добавьте рамку с правой границей `UNBOUNDED FOLLOWING`."
+      ],
+      "need": [
+        "LAST_VALUE"
+      ],
+      "starter": "SELECT id, LAST_VALUE(amount) OVER (\n  PARTITION BY customer_id ORDER BY ordered_at, id\n) AS last_amount\nFROM orders WHERE status = 'paid';",
+      "debug": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "customer_id",
+            "ordered_at",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "По строке на оплату. Последняя сумма одинакова для всех оплат клиента."
+      }
+    }
+  ],
+  [
+    {
+      "title": "Новая линейка",
+      "topic": "INSERT нескольких строк",
+      "tables": [
+        "products"
+      ],
+      "theory": "Одна команда `INSERT` может добавить несколько строк. Перечислите столбцы один раз, а после `VALUES` запишите несколько наборов значений через запятую. Все наборы должны соблюдать выбранный порядок столбцов.",
+      "example": "INSERT INTO products (id, name, category, price, stock)\nVALUES (91, 'Перо', 'Офис', 400, 3),\n       (92, 'Папка', 'Офис', 100, 6);",
+      "task": "Добавьте в `products` два товара категории «Свет». Товар 60 — «Фонарь» по 850 рублей, остаток 15 штук. Товар 61 — «Ночник» по 1400 рублей, остаток 4 штуки. Остальной каталог сохраните.",
+      "solution": "INSERT INTO products (id, name, category, price, stock)\nVALUES (60, 'Фонарь', 'Свет', 850, 15),\n       (61, 'Ночник', 'Свет', 1400, 4);",
+      "hints": [
+        "Укажите `id` явно в начале списка полей.",
+        "После первой закрывающей скобки с данными поставьте запятую. Вторая строка содержит пять значений в том же порядке."
+      ],
+      "access": "products",
+      "verify": "SELECT * FROM products ORDER BY id",
+      "need": [
+        "INSERT"
+      ],
+      "io": {
+        "sources": {
+          "products": [
+            "id",
+            "name",
+            "category",
+            "price",
+            "stock"
+          ]
+        },
+        "shape": "Две новые записи с id 60 и 61. Все прежние товары сохранены."
+      }
+    },
+    {
+      "title": "Комплекты из каталога",
+      "topic": "INSERT с SELECT",
+      "tables": [
+        "products"
+      ],
+      "theory": "Вместо готового списка `VALUES` для вставки можно использовать результат `SELECT`. Колонки результата по порядку соответствуют полям после имени целевой таблицы. Новые первичные ключи не должны совпадать с существующими.",
+      "example": "INSERT INTO products (id, name, category, price, stock)\nSELECT id + 200, name || ' мини', category, price, 1\nFROM products WHERE id = 1;",
+      "task": "Для каждого товара категории «Аудио» добавьте в `products` новый товар. Его `id` на 100 больше старого, название начинается с «Набор » и продолжается исходным названием. Категория «Наборы», цена вдвое выше исходной, остаток 0. Сохраните исходные строки. Используйте `INSERT` и `SELECT`.",
+      "solution": "INSERT INTO products (id, name, category, price, stock)\nSELECT id + 100, 'Набор ' || name, 'Наборы', price * 2, 0\nFROM products WHERE category = 'Аудио';",
+      "hints": [
+        "Сначала выполните только `SELECT` в песочнице, чтобы проверить будущие строки.",
+        "Поставьте строку `Набор ` в одинарных кавычках перед `|| name`. Не забудьте пробел перед закрывающей кавычкой."
+      ],
+      "access": "products",
+      "verify": "SELECT * FROM products ORDER BY id",
+      "need": [
+        "INSERT",
+        "SELECT"
+      ],
+      "io": {
+        "sources": {
+          "products": [
+            "id",
+            "name",
+            "category",
+            "price",
+            "stock"
+          ]
+        },
+        "shape": "По одному новому набору на каждый аудиотовар. Старые строки сохранены."
+      }
+    },
+    {
+      "title": "Повторная поставка",
+      "topic": "UPSERT и excluded",
+      "tables": [
+        "products"
+      ],
+      "theory": "Связка `ON CONFLICT(id) DO UPDATE` задаёт правило на случай уже занятого номера. Внутри обновления `excluded.stock` содержит количество из поступающей строки, а `products.stock` — прежний остаток.",
+      "example": "INSERT INTO products VALUES (1, 'Наушники', 'Аудио', 4900, 2)\nON CONFLICT(id) DO UPDATE SET stock = excluded.stock;",
+      "task": "Загрузите поставку через `INSERT … ON CONFLICT`. Строки в порядке `id`, `name`, `category`, `price`, `stock` — (1, «Наушники», «Аудио», 4900, 3) и (70, «Саундбар», «Аудио», 8000, 2). Для существующего `id` прибавьте поставку к остатку без изменения других полей.",
+      "solution": "INSERT INTO products (id, name, category, price, stock)\nVALUES (1, 'Наушники', 'Аудио', 4900, 3),\n       (70, 'Саундбар', 'Аудио', 8000, 2)\nON CONFLICT(id) DO UPDATE\nSET stock = products.stock + excluded.stock;",
+      "hints": [
+        "Сначала соберите обе строки в один список `VALUES`. Условие конфликта ставится после списка.",
+        "В примере остаток заменяется. Для поставки в `SET` сложите старое и поступившее количество."
+      ],
+      "access": "products",
+      "verify": "SELECT * FROM products ORDER BY id",
+      "need": [
+        "INSERT",
+        "ON CONFLICT"
+      ],
+      "io": {
+        "sources": {
+          "products": [
+            "id",
+            "name",
+            "category",
+            "price",
+            "stock"
+          ]
+        },
+        "shape": "У товара 1 увеличен только остаток. Товар 70 добавлен новой строкой."
+      }
+    },
+    {
+      "title": "Обновить запас по спросу",
+      "topic": "UPDATE с подзапросом",
+      "tables": [
+        "products",
+        "order_items",
+        "orders"
+      ],
+      "theory": "В `SET` можно обратиться к другим таблицам через связанный подзапрос. Для каждого товара он вычислит объём продаж. Функция `SUM` при отсутствии совпадений вернёт `NULL`, поэтому задайте запасное значение через `COALESCE`.",
+      "example": "UPDATE products SET stock = (\n  SELECT COUNT(*) FROM order_items i\n  WHERE i.product_id = products.id\n);",
+      "task": "Пополните каждый товар в `products` ровно на число штук, проданных в оплаченных заказах за всё время. Прибавьте сумму `quantity` к текущему `stock`. У товаров без оплаченных продаж оставьте прежний остаток.",
+      "solution": "UPDATE products SET stock = stock + COALESCE((\n  SELECT SUM(i.quantity) FROM order_items i\n  JOIN orders o ON o.id = i.order_id\n  WHERE i.product_id = products.id AND o.status = 'paid'\n), 0);",
+      "hints": [
+        "Внутри подзапроса соедините позиции с заказами по `i.order_id = o.id`. Считайте штуки, а не строки.",
+        "Проверьте статус и текущий товар в `WHERE`. Используйте `stock + COALESCE((подзапрос), 0)`."
+      ],
+      "access": "products",
+      "verify": "SELECT * FROM products ORDER BY id",
+      "need": [
+        "UPDATE"
+      ],
+      "io": {
+        "sources": {
+          "products": [
+            "id",
+            "stock"
+          ],
+          "order_items": [
+            "order_id",
+            "product_id",
+            "quantity"
+          ],
+          "orders": [
+            "id",
+            "status"
+          ]
+        },
+        "shape": "Изменяется только остаток. При отсутствии продаж значение сохраняется."
+      }
+    },
+    {
+      "title": "Частичный откат",
+      "topic": "SAVEPOINT и ROLLBACK TO",
+      "tables": [
+        "products"
+      ],
+      "theory": "`SAVEPOINT` отмечает промежуточное состояние транзакции. `ROLLBACK TO` возвращает к этой точке, сохраняя более ранние изменения. После отката точка остаётся активной до `RELEASE` или завершения транзакции.",
+      "example": "BEGIN;\nSAVEPOINT trial;\nUPDATE products SET price = 0 WHERE id = 3;\nROLLBACK TO trial;\nRELEASE trial;\nCOMMIT;",
+      "task": "Начните с `BEGIN` и увеличьте `stock` товара 3 на 5. Создайте `SAVEPOINT trial`, временно установите цену этого товара в 1 рубль, отмените это изменение через `ROLLBACK TO`, затем выполните `RELEASE` и `COMMIT`. В итоге изменится только остаток товара 3.",
+      "solution": "BEGIN;\nUPDATE products SET stock = stock + 5 WHERE id = 3;\nSAVEPOINT trial;\nUPDATE products SET price = 1 WHERE id = 3;\nROLLBACK TO trial;\nRELEASE trial;\nCOMMIT;",
+      "hints": [
+        "Изменение запаса должно стоять перед точкой сохранения. Изменение цены ставьте после неё.",
+        "Во всех трёх командах с точкой сохранения используйте имя `trial`. Разделяйте команды точками с запятой."
+      ],
+      "access": "products",
+      "verify": "SELECT * FROM products ORDER BY id",
+      "need": [
+        "BEGIN",
+        "UPDATE",
+        "SAVEPOINT",
+        "ROLLBACK TO",
+        "RELEASE",
+        "COMMIT"
+      ],
+      "io": {
+        "sources": {
+          "products": [
+            "id",
+            "price",
+            "stock"
+          ]
+        },
+        "shape": "После фиксации меняется только остаток товара 3. Цена остаётся прежней."
+      }
+    },
+    {
+      "title": "Уценили лишние товары",
+      "topic": "Отладка UPDATE с условием",
+      "tables": [
+        "products"
+      ],
+      "theory": "Перед массовым обновлением полезно выполнить `SELECT` с тем же условием. Так можно убедиться, что все выбранные строки отвечают обоим требованиям. Учебная копия создаётся заново при каждом запуске.",
+      "example": "SELECT id, name, stock FROM products\nWHERE category = 'Аудио' AND stock = 0;",
+      "task": "Исправьте ошибку в `UPDATE`. Снизьте цену в `products` на 100 рублей только у товаров категории «Аксессуары», которых на складе больше 5 штук. Остальные строки сохраните.",
+      "solution": "UPDATE products SET price = price - 100\nWHERE category = 'Аксессуары' AND stock > 5;",
+      "hints": [
+        "При `OR` под уценку попадают и другие категории с большим остатком.",
+        "Условия должны выполняться одновременно. Соедините их через `AND`."
+      ],
+      "access": "products",
+      "verify": "SELECT * FROM products ORDER BY id",
+      "need": [
+        "UPDATE"
+      ],
+      "starter": "UPDATE products SET price = price - 100\nWHERE category = 'Аксессуары' OR stock > 5;",
+      "debug": true,
+      "io": {
+        "sources": {
+          "products": [
+            "category",
+            "price",
+            "stock"
+          ]
+        },
+        "shape": "Только подходящие товары дешевеют на 100 ₽. Остатки не меняются."
+      }
+    }
+  ],
+  [
+    {
+      "title": "Типичный чек",
+      "topic": "Медиана по месяцам",
+      "tables": [
+        "orders"
+      ],
+      "theory": "Медиана делит упорядоченную выборку пополам. При нечётном числе чеков нужен один центральный, при чётном — среднее двух центральных. Для целого числа n в SQLite позиции `(n + 1) / 2` и `(n + 2) / 2` дают нужные целые номера.",
+      "example": "SELECT id, amount,\n  ROW_NUMBER() OVER (ORDER BY amount, id) AS pos,\n  COUNT(*) OVER () AS n\nFROM orders;",
+      "task": "Для каждого месяца с оплатами покажите месяц `ГГГГ-ММ` и медиану сумм оплаченных заказов за него. При чётном числе чеков возьмите среднее двух центральных. Отсортируйте месяцы по возрастанию.",
+      "solution": "WITH paid AS (\n  SELECT id, amount, strftime('%Y-%m', ordered_at) AS m\n  FROM orders WHERE status = 'paid'\n), numbered AS (\n  SELECT m, amount,\n    ROW_NUMBER() OVER (PARTITION BY m ORDER BY amount, id) AS pos,\n    COUNT(*) OVER (PARTITION BY m) AS n\n  FROM paid\n)\nSELECT m, AVG(amount) AS median FROM numbered\nWHERE pos IN ((n + 1) / 2, (n + 2) / 2)\nGROUP BY m ORDER BY m;",
+      "hints": [
+        "Поместите месяц в первый CTE, затем добавьте `PARTITION BY m` к обоим окнам из примера. Окну `COUNT` не нужна сортировка.",
+        "После расчёта номеров оставьте строки с `pos IN ((n + 1) / 2, (n + 2) / 2)`. Усредните их по месяцу."
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "ordered_at",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "По строке на месяц с оплатами. Для чётного количества берите среднее двух центральных сумм.",
+        "sort": "Месяц ↑"
+      }
+    },
+    {
+      "title": "Товары, которые берут вместе",
+      "topic": "Анализ пар в корзине",
+      "tables": [
+        "order_items",
+        "orders"
+      ],
+      "theory": "Позиции одного заказа можно соединить между собой по `order_id`. Сравнение `a.product_id < b.product_id` исключает одинаковые товары и зеркальные пары. Теперь можно оценить, сколько покупок содержат определённую пару.",
+      "example": "SELECT a.order_id, a.product_id, b.product_id\nFROM order_items a JOIN order_items b\n  ON a.order_id = b.order_id AND a.product_id < b.product_id;",
+      "task": "Найдите пары разных товаров, встречавшиеся вместе как минимум в двух оплаченных заказах. Выведите меньший номер товара, больший номер и число таких заказов. Учитывайте пару в заказе один раз независимо от количества штук.",
+      "solution": "SELECT a.product_id AS first_id, b.product_id AS second_id,\n       COUNT(DISTINCT a.order_id) AS purchases\nFROM order_items a JOIN order_items b\n  ON a.order_id = b.order_id AND a.product_id < b.product_id\nJOIN orders o ON o.id = a.order_id\nWHERE o.status = 'paid'\nGROUP BY a.product_id, b.product_id\nHAVING COUNT(DISTINCT a.order_id) >= 2;",
+      "hints": [
+        "Дополните пример соединением с `orders`, чтобы исключить неоплаченные покупки.",
+        "Группируйте по паре товаров. Сравнивайте число разных заказов с 2 в `HAVING`."
+      ],
+      "io": {
+        "sources": {
+          "order_items": [
+            "order_id",
+            "product_id"
+          ],
+          "orders": [
+            "id",
+            "status"
+          ]
+        },
+        "shape": "По строке на пару с двумя и более общими оплатами. Сначала меньший id."
+      }
+    },
+    {
+      "title": "Дни без выручки",
+      "topic": "Календарь через рекурсию",
+      "tables": [
+        "orders"
+      ],
+      "theory": "Если в какой-то день не было оплат, группировка заказов пропустит его. Можно создать календарь через `WITH RECURSIVE`, затем присоединить к нему оплаты слева. Остановите рекурсию на последней нужной дате.",
+      "example": "WITH RECURSIVE days(d) AS (\n  SELECT '2025-01-01'\n  UNION ALL\n  SELECT date(d, '+1 day') FROM days WHERE d < '2025-01-03'\n)\nSELECT d FROM days;",
+      "task": "Через `WITH RECURSIVE` постройте дневной отчёт с 1 по 14 марта 2025 года включительно. Верните дату в формате `ГГГГ-ММ-ДД` и сумму оплат за день. Покажите 0 для дней без оплат. Сортируйте по дате от ранних к поздним.",
+      "solution": "WITH RECURSIVE days(d) AS (\n  SELECT '2025-03-01'\n  UNION ALL\n  SELECT date(d, '+1 day') FROM days WHERE d < '2025-03-14'\n)\nSELECT d, COALESCE(SUM(o.amount), 0) AS revenue\nFROM days LEFT JOIN orders o ON o.ordered_at = d AND o.status = 'paid'\nGROUP BY d ORDER BY d;",
+      "hints": [
+        "Задайте мартовские границы в примере. В результате должно быть ровно 14 строк.",
+        "Проверку статуса поместите в `ON` левого соединения. Превратите пропуски суммы в нули через `COALESCE`."
+      ],
+      "order": true,
+      "need": [
+        "WITH RECURSIVE"
+      ],
+      "io": {
+        "sources": {
+          "orders": [
+            "ordered_at",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "Ровно 14 дат, включая дни с нулевой выручкой.",
+        "sort": "Дата ↑"
+      }
+    },
+    {
+      "title": "Ядро выручки",
+      "topic": "Порог 80 процентов",
+      "tables": [
+        "orders"
+      ],
+      "theory": "Для поиска крупнейших клиентов отсортируйте их по вкладу и вычислите накопленную выручку. Чтобы включить клиента, на котором впервые достигнут порог, проверяйте сумму до его покупки. Для этого вычтите вклад текущего клиента из накопленной суммы.",
+      "example": "SELECT id, SUM(amount) OVER (\n  ORDER BY amount DESC, id\n) AS cumulative FROM orders;",
+      "task": "Сложите оплаты по клиентам. Отберите минимальное начало списка клиентов, которое даёт не менее 80 % выручки. Выведите `customer_id`, его сумму оплат и накопленную сумму. Сортируйте по убыванию вклада, затем по возрастанию `customer_id`.",
+      "solution": "WITH clients AS (\n  SELECT customer_id, SUM(amount) AS revenue\n  FROM orders WHERE status = 'paid' GROUP BY customer_id\n), totals AS (\n  SELECT *, SUM(revenue) OVER () AS grand_total,\n    SUM(revenue) OVER (ORDER BY revenue DESC, customer_id) AS running\n  FROM clients\n)\nSELECT customer_id, revenue, running FROM totals\nWHERE (running - revenue) * 5 < grand_total * 4\nORDER BY revenue DESC, customer_id;",
+      "hints": [
+        "Посчитайте две суммы окнами. Для общего итога используйте `OVER ()`. Накопитель должен иметь тот же порядок, что и выдача.",
+        "Оставляйте клиента, пока `running - revenue` строго меньше 80 % всей выручки. Граничный клиент войдёт в результат."
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "customer_id",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "Клиенты до первого достижения 80 % включительно. Укажите вклад и накопленную сумму.",
+        "sort": "Вклад ↓, затем customer_id ↑"
+      }
+    },
+    {
+      "title": "Первая покупка за неделю",
+      "topic": "Конверсия регистраций",
+      "tables": [
+        "customers",
+        "orders"
+      ],
+      "theory": "Показатель конверсии связывает число регистраций с числом клиентов, совершивших нужное действие. Сначала получите одну строку на клиента с датой первой оплаты. Для знаменателя важно сохранить даже тех, кто ещё ни разу не платил.",
+      "example": "SELECT customer_id, MIN(ordered_at) AS first_paid\nFROM orders WHERE status = 'paid'\nGROUP BY customer_id;",
+      "task": "По каждому месяцу регистрации `ГГГГ-ММ` покажите месяц, число регистраций и процент клиентов с первой оплатой в день регистрации или в следующие 6 дней. Округлите процент до одного знака и отсортируйте по месяцу по возрастанию.",
+      "solution": "WITH firsts AS (\n  SELECT customer_id, MIN(ordered_at) AS first_paid\n  FROM orders WHERE status = 'paid' GROUP BY customer_id\n)\nSELECT strftime('%Y-%m', c.joined_at) AS cohort,\n       COUNT(*) AS users,\n       ROUND(100.0 * AVG(CASE\n         WHEN f.first_paid BETWEEN c.joined_at AND date(c.joined_at, '+6 days')\n         THEN 1 ELSE 0 END), 1) AS conversion_pct\nFROM customers c LEFT JOIN firsts f ON f.customer_id = c.id\nGROUP BY cohort ORDER BY cohort;",
+      "hints": [
+        "Присоедините результат примера к `customers` через `LEFT JOIN`. Группируйте по месяцу регистрации.",
+        "Используйте `AVG(CASE WHEN … THEN 1 ELSE 0 END)` для доли клиентов. Умножьте на 100 и округлите."
+      ],
+      "order": true,
+      "io": {
+        "sources": {
+          "customers": [
+            "id",
+            "joined_at"
+          ],
+          "orders": [
+            "customer_id",
+            "ordered_at",
+            "status"
+          ]
+        },
+        "shape": "По строке на месяц регистрации. Конверсия в процентах до десятых.",
+        "sort": "Месяц когорты ↑"
+      }
+    },
+    {
+      "title": "Рейтинг с одинаковыми чеками",
+      "topic": "Отладка топа с равенствами",
+      "tables": [
+        "orders",
+        "products"
+      ],
+      "theory": "Чтобы выбрать несколько разных сумм, одинаковые значения должны получить общее место. `DENSE_RANK` нумерует группы без пропусков. Дополнительный ключ `id` во внутреннем `ORDER BY` разбивает равные суммы на отдельные группы.",
+      "example": "SELECT id, stock, DENSE_RANK() OVER (ORDER BY stock DESC) AS place\nFROM products;",
+      "task": "Исправьте ошибку в рейтинге. Нужны все оплаченные заказы, чьи суммы входят в восемь наибольших разных сумм магазина. Используйте `DENSE_RANK`. Выведите `id`, `amount` и место. Отсортируйте по возрастанию места, затем `id`.",
+      "solution": "WITH ranked AS (\n  SELECT id, amount, DENSE_RANK() OVER (ORDER BY amount DESC) AS place\n  FROM orders WHERE status = 'paid'\n)\nSELECT id, amount, place FROM ranked\nWHERE place <= 8 ORDER BY place, id;",
+      "hints": [
+        "Рейтинг должен зависеть исключительно от суммы. Внешняя сортировка по номеру допустима.",
+        "Используйте `DENSE_RANK()` вместо `ROW_NUMBER()` и уберите `id` из окна. Во внешнем запросе оставьте оба ключа."
+      ],
+      "order": true,
+      "need": [
+        "DENSE_RANK"
+      ],
+      "starter": "WITH ranked AS (\n  SELECT id, amount, ROW_NUMBER() OVER (ORDER BY amount DESC, id) AS place\n  FROM orders WHERE status = 'paid'\n)\nSELECT id, amount, place FROM ranked\nWHERE place <= 8 ORDER BY place, id;",
+      "debug": true,
+      "io": {
+        "sources": {
+          "orders": [
+            "id",
+            "status",
+            "amount"
+          ]
+        },
+        "shape": "Все оплаты с местами от 1 до 8. Сохраните все равные суммы.",
+        "sort": "Место ↑, затем id ↑"
+      }
+    }
+  ]
+]

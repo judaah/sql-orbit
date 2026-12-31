@@ -1,0 +1,181 @@
+.moduleTabs,.abHeader,.abMore,.abSimFoot,.codePair,.abInputs span,.simBars span,.simValues span,.pyPreview{display:flex;align-items:center}
+.moduleTabs{padding:4px;gap:2px;background:#191b28;border:1px solid #303245;border-radius:12px;flex:none}
+.moduleTab{font-size:13px;color:#b6b9d1;font-weight:570;min-height:29px;padding:0 17px;border-radius:8px}
+.moduleTab:hover{background:#27293a;color:#f5f5ff}
+.moduleTab.active{background:#393254;color:#dbcaff;box-shadow:inset 0 0 0 1px #9372ff44}
+.moduleTab.active[data-a=pandas]{background:#1c3b3c;color:#82edce;box-shadow:inset 0 0 0 1px #6effcf22}
+.moduleTab.active[data-a=ab]{background:#3f3040;color:#ffbc95;box-shadow:inset 0 0 0 1px #ffb59230}
+.academyHero{background:radial-gradient(ellipse at 82% 10%,#244555,#1c233b 45%,#1b1b32 85%);isolation:isolate}
+.ab .academyHero{background:radial-gradient(ellipse at 83% 65%,#50334d,#232340 50%,#201b33 89%)}
+.orbitArt{position:absolute;width:43%;right:1%;height:100%;top:0;z-index:-1}
+.academy .heroText{width:57%;max-width:590px}
+.academy .learnTabs{font-size:16px;justify-content:space-between;align-items:center;height:38px;padding-bottom:8px}
+.moduleRing{width:clamp(123px,18vh,168px);position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ac90ff var(--paid),#313347 0);margin-top:22px}
+.moduleRing>div{border-radius:50%;background:#1a1c29;display:flex;width:89%;height:89%;flex-direction:column;justify-content:center;gap:4px;align-items:center}
+.moduleRing b{font-size:24px}
+.mGoal .secondary{white-space:normal;text-align:center;min-height:43px;height:auto;padding:10px 8px;line-height:1.25;font-size:13px}
+#view.unit{overflow:hidden;padding-bottom:clamp(16px,2.7vh,32px)}
+#view.unit .studyScroll>.muted{margin-bottom:14px}
+.unit .sampleTitle .textBtn{font-size:13px}
+.pyPreview{flex-direction:column;justify-content:center;gap:12px;padding:12px;min-height:0;flex:1}
+.pyPreview>small{font-size:12px;text-align:center}
+.pyPreview b,.pyPreview .preExploreCard small{display:block}
+.pyPreview .preExploreCard{width:min(94%,460px);max-height:100%}
+.pyPreview .preExploreCard small{margin-top:6px}
+.pyPreview .vizArt{max-height:95px;max-width:33%}
+.unit #mHints{padding-top:6px}
+.unit .feedback{overflow:auto}
+.unit .ioRule,.unit .ioRules{font-size:13px}
+.unit .eyebrow{display:flex;align-items:center}
+.unit .eyebrow .mCredit{margin-left:auto}
+.unit .tabs{gap:18px;padding:0 16px}
+.unit .studyScroll #mHints{margin-bottom:12px}
+.unit .ioBlock>.ioSource{width:100%}
+.unit td.index,.traceSheet td.index{max-width:110px}
+#dialog .modalBody:has(.modelBody,.simBody){display:flex;overflow:hidden;padding:0}
+.modelBody{display:flex;min-width:0;flex-direction:column;width:100%;padding:18px 22px 23px;gap:14px;max-height:74vh;overflow:auto}
+.modelBody>*{flex-shrink:0}
+.modelBody .tableScroll{border:1px solid var(--divider);border-radius:11px;flex:1 1 auto;min-height:74px}
+.modelBody td,.modelBody th{padding:8px 12px}
+.codePair{gap:12px;align-items:stretch}
+.codePair>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.codePair pre{font-size:13px;flex:1}
+.abRight,.abAnswer{display:flex;flex-direction:column;min-height:0;min-width:0}
+.abRight{gap:15px;container-type:inline-size}
+.abHeader{padding:12px 19px;gap:10px;min-height:48px;border-bottom:1px solid var(--divider);flex-shrink:0}
+.abHeader strong{display:inline-flex;gap:9px;align-items:center;font-size:15px;margin-right:auto}
+.abHeader .secondary,.abHeader .primary{font-size:13px;height:33px;padding-inline:12px}
+.abIntro{flex:none}
+.abAnswer{flex:1;overflow:hidden}
+.answerScroll{flex:1;overflow:auto;min-height:0;padding:19px 22px}
+.abFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.abField{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.abField>b,.planForm label{font-size:14px;font-weight:550;color:#dcddec}
+.abField input,.simControl input[type=number],.planForm select,#buildCode{background:#10111a;border:1px solid #373949;border-radius:9px;padding:11px 13px;font-size:14px;outline:none;min-width:0;user-select:text;-webkit-user-select:text}
+.abField input:focus,.simControl input:focus,.planForm select:focus,#buildCode:focus{border-color:#9273ff}
+.pickField{grid-column:1/-1}
+.abChoice{min-height:43px;background:#20222f;border:1px solid #33354a;padding:10px 13px;justify-content:flex-start;text-align:left;color:#e2e3f4;line-height:1.45}
+.abChoice span{font-size:12px;width:22px;height:22px;display:grid;place-items:center;background:#303344;border-radius:6px;margin-right:4px}
+.abChoice:hover{border-color:#665998}
+.abChoice.picked{background:#382c57;border-color:#8665f2;color:#f2ebff}
+.abChoice.picked span{background:#805af2}
+.abField.invalid>b{color:#ff96a6}
+.abField.valid>b{color:#77e7bb}
+.abField.invalid input,.invalid .abChoice.picked{border-color:#ef819b}
+.valid .abChoice.picked,.abField.valid input{border-color:#59be9e}
+#abFeedback{max-height:35%;overflow:auto;flex:none}
+#abFeedback .feedback{max-height:none;font-size:13.5px}
+.abInputs{display:grid;gap:6px}
+.abInputs span{color:#c3c7de;justify-content:space-between;gap:14px}
+.abInputs b{color:white;font-variant-numeric:tabular-nums}
+.abSamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:17px 19px;gap:14px}
+.abSamples>div{display:flex;align-items:center;justify-content:space-around;gap:10px;border:1px solid #3b4766;padding:14px 11px;border-radius:12px;background:linear-gradient(117deg,#253349,#1a2031)}
+.abSamples>div:nth-child(2){background:linear-gradient(117deg,#3d2937,#261e30);border-color:#563847}
+.abSamples>div>span{color:#abd1ff;display:grid;place-items:center;min-width:37px;height:37px;font-size:16px;font-weight:690;border-radius:11px;background:#41619b55;padding:0 7px}
+.abSamples>div:nth-child(2)>span{color:#ffbe94;background:#b45e4040}
+.abSamples b{font-size:19px;line-height:1.4;font-variant-numeric:tabular-nums}
+.abSamples b small{display:block;color:#c4c8d8;font-weight:400;font-size:12px}
+.abExample{font-size:14px;line-height:1.5;border-radius:11px;background:#24223a;color:#d4cded;padding:12px 14px}
+.abMore{justify-content:flex-end;gap:20px;padding:0 18px 11px;flex-wrap:wrap}
+.abMore .textBtn{font-size:13px}
+.planForm{padding:23px;overflow:auto}
+.planForm p{font-size:15px;line-height:1.6;margin:13px 0;color:#cdd1e7}
+.planForm label,.planForm select{display:block;width:100%;margin-top:8px}
+.planForm label{margin-top:15px}
+.planForm .primary{margin-top:14px}
+#planFeedback{color:var(--danger);font-size:14px;margin-top:12px}
+.simBody{display:flex;width:100%;min-width:0;flex-direction:column;max-height:72vh}
+.simBody>.ioSwitch,.simBody>p{padding:16px 20px 0}
+.simBody .ioSwitch button{font-size:12px;padding-inline:9px}
+.simColumns{min-height:0;display:grid;grid-template-columns:36% 1fr;gap:24px;padding:20px;overflow:auto}
+.simSliders,.simOutput{min-width:0}
+.simControl{display:grid;grid-template-columns:1fr 85px;align-items:center;font-size:13px;margin-bottom:11px;gap:6px 10px}
+.simControl input[type=number]{padding:6px 7px;text-align:right;font-size:13px}
+.simControl input[type=range]{grid-column:1/-1;width:100%;margin:0;accent-color:#977aff;cursor:pointer}
+.simOutput{border:1px solid #323548;background:#141521;border-radius:13px;padding:18px 20px;align-self:start}
+.simBars{margin:19px 0}
+.simBars span,.simValues span{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.simBars i{display:block;height:10px;border-radius:8px;overflow:hidden;margin:8px 0 16px;background:#282a3e}
+.simBars em{display:block;background:#8ab9ff;height:100%;border-radius:8px}
+.simBars>div+div em{background:#ffb182}
+.simValues span{padding:10px 0;border-top:1px solid var(--divider);color:#c7c8df}
+.simValues strong{color:#82ebcc}
+.simOutput p{font-size:13px;color:#abaec6;margin-top:14px}
+.simOutput .notice,.simOutput .secondary{margin-top:15px}
+.abSimFoot{justify-content:space-between;padding:13px 20px;border-top:1px solid var(--divider);flex:none}
+.interval{position:relative;height:30px;margin:8px 0 25px;background:linear-gradient(90deg,transparent 49.8%,#7c829e 49.8% 50.2%,transparent 50.2%)}
+.interval b{height:4px;top:13px;position:absolute;background:#b595ff;border-radius:5px}
+.interval i{top:9px;position:absolute;background:#e3cdff;height:12px;width:12px;border-radius:50%;transform:translateX(-50%)}
+.interval span{position:absolute;top:32px;left:49%;color:#b4b6cc;font-size:12px}
+.hist{display:flex;gap:4px;align-items:end;height:200px;margin:22px 0 0;background:linear-gradient(0deg,#8975ff0e,transparent)}
+.hist i{flex:1;background:#8e77f2;border-radius:4px 4px 0 0}
+.hist i:nth-child(-n+12){background:#7599e5}
+.hist i:hover{background:#81eccf}
+.abBuilder .abHeader{padding:0 0 12px}
+.abBuilder .abHeader .textBtn{margin-right:auto}
+#buildCode{display:block;width:100%;height:142px;resize:vertical;font:13px/1.55 var(--mono);color:#e6e2ff}
+#buildOut{display:flex;flex-direction:column;overflow:auto;min-height:0;gap:9px;flex:1 1 auto}
+#buildOut .feedback,#buildOut .snippet{flex:none;max-height:none}
+#buildOut .tableScroll{min-height:130px}
+.railItem{grid-template-columns:27px minmax(0,1fr) auto}
+.railItem b{font-size:12px}
+@media(max-width:1180px){
+ .moduleTab{padding-inline:11px}
+ .academyHero .heroText{width:62%}.orbitArt{width:38%}
+ #shell:not(.collapsed) .unit .tabs{gap:11px;padding-inline:11px}
+}
+@media(max-width:1040px){
+ #bar:has(.moduleTabs){gap:6px}
+ #bar:has(.moduleTabs) .titlebar{gap:7px}
+ #bar:has(.moduleTabs) .titlebar h1{font-size:19px}
+ .moduleTab{padding-inline:8px;font-size:12px}
+ #bar:has(.moduleTabs) .tools{gap:3px}
+ .academyHero .heroText{width:65%}
+ .orbitArt{width:34%}
+}
+@media(max-height:720px){
+ .abRight{gap:10px}
+ .abHeader{min-height:36px;padding:8px 14px}
+ .abSamples{padding:11px 14px;gap:10px}
+ .abSamples>div{padding:8px}
+ .answerScroll{padding:13px 15px}
+ .abFields{gap:12px}.abChoice{min-height:35px;padding:7px 10px}
+ .abField input{padding:8px 10px}.abField{gap:6px}
+ .abMore{padding-bottom:6px}
+ .moduleRing{margin-top:13px}
+ .academy .hero h2{font-size:26px}
+}
+@container(max-width:570px){
+ .abHeader strong{font-size:13px}.abHeader .secondary{font-size:12px;padding-inline:8px}
+ .abHeader{padding-inline:12px;gap:6px}
+ .abSamples{padding-inline:10px;gap:7px}
+ .abSamples>div{gap:6px;padding:9px 6px;flex-wrap:wrap}
+ .abSamples b{font-size:15px}.abSamples b small{font-size:11px}
+ .abSamples>div>span{font-size:13px;min-width:25px;height:28px}
+ .abFields{gap:10px}
+}
+@container(max-width:420px){
+ .abHeader{flex-wrap:wrap}
+ .abHeader strong{font-size:12px;gap:4px}
+ .abHeader strong .i,.abHeader button .i{display:none}
+ .abMore{gap:7px}
+ .abMore .textBtn{font-size:12px}
+ .abHeader .secondary{font-size:11px;padding-inline:5px}
+ .abSamples b{font-size:13px}
+ .abSamples b small{font-size:10px}
+ .abSamples>div{gap:3px}
+}
+.unit #studyTabs span.tab{display:inline-flex;align-items:center}
+table th.index{width:auto;min-width:39px;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+table th.index:first-child{width:1%;text-align:center}
+.traceSheet .index,.abBuilder .index{white-space:nowrap;overflow-wrap:normal}
+.academy .heroText p{max-width:475px}
+#shell:has(.academy) .stage{font-size:13px;gap:8px;padding-left:10px;padding-right:8px}
+@media(max-width:1080px){#shell:has(.academy) .stage{font-size:12px;gap:6px;padding-right:6px}}
+.forecast{border:1px solid #3a3c53;border-radius:11px;background:#1b1e2f;padding:12px 14px;margin:11px 0 0;color:#e3e5f3;font-weight:550;font-size:13px}
+.forecast .ioSwitch{margin-top:9px;gap:6px}.forecast .ioSwitch button{background:#292e44;border:1px solid #3b4157}
+.forecast .ioSwitch button:hover{color:#d8cafd;border-color:#ab8ffa}
+.forecast .ioSwitch button.hit{background:#1c493f;color:#87f7cd}
+.forecast .ioSwitch button.miss{background:#4a2534;color:#ffa5b9}
+.forecast small{display:block;font-size:12px;font-weight:460;margin-top:4px}
+.forecast .textBtn{font-size:12px;margin-top:5px}

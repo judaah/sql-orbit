@@ -1,0 +1,618 @@
+#panes,
+#shade {
+  display: none;
+}
+@media (max-width: 960px) {
+  :root {
+    --pad: 15px;
+    --top: 56px;
+    -webkit-text-size-adjust: 100%;
+    --fontsize: 16px;
+  }
+  body {
+    height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-tap-highlight-color: transparent;
+  }
+  #shell,
+  #shell.collapsed {
+    display: flex;
+    position: relative;
+  }
+  main {
+    width: 100%;
+  }
+  #shell #side {
+    display: none;
+  }
+  #shell.drawer #side {
+    position: absolute;
+    display: flex;
+    inset: 0 auto 0 0;
+    width: min(84%, 315px);
+    z-index: 30;
+    padding: 0 14px 8px;
+    overflow: auto;
+  }
+  #shell.drawer #shade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 29;
+    background: #050613ae;
+    backdrop-filter: blur(5px);
+  }
+  #side .stages {
+    min-height: 125px;
+  }
+  #side .stage {
+    min-height: 42px;
+  }
+  #side .brand {
+    padding-top: 0;
+  }
+  #bar {
+    height: auto;
+    min-height: 56px;
+    padding: 7px var(--pad) 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .titlebar {
+    min-width: 0;
+    flex: 1;
+    gap: 10px;
+  }
+  .titlebar > span,
+  .titlebar > .i,
+  .vline,
+  .tools .stat:has(.orange),
+  .keyList,
+  kbd {
+    display: none;
+  }
+  .titlebar .iconBtn {
+    width: 40px;
+    height: 40px;
+    color: #cbbaff;
+  }
+  .titlebar h1 {
+    font-size: 21px;
+  }
+  .titlebar .crumb {
+    display: block;
+    max-width: calc(100% - 46px);
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    margin: 0;
+    padding: 7px 0;
+  }
+  .crumb .i {
+    margin-right: 6px;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .tools .stat {
+    padding: 0 10px;
+    min-width: 0;
+  }
+  .moduleTabs {
+    order: 3;
+    width: 100%;
+    display: flex;
+    margin: 0 0 4px;
+  }
+  .moduleTabs .moduleTab {
+    flex: 1;
+    padding: 0 3px;
+    min-height: 34px;
+    font-size: 14px;
+  }
+  #view {
+    padding-bottom: 30px;
+    overflow-x: hidden;
+  }
+  .homegrid,
+  .quickRow,
+  .visualCards,
+  .badges,
+  .pBoard,
+  .qOptions,
+  .simColumns,
+  .graphControls,
+  .abFields {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .hero {
+    padding: 18px;
+    min-height: 230px;
+    align-items: center;
+    border-radius: 18px;
+  }
+  .hero .heroText {
+    width: 100%;
+  }
+  .hero .spaceArt {
+    height: 175px;
+    width: 420px;
+    right: -34px;
+    top: -14px;
+    opacity: 0.94;
+    mask-image: linear-gradient(to bottom, black 60%, transparent), linear-gradient(to left, black 29%, transparent 51%);
+    mask-composite: intersect;
+  }
+  .hero .orbitArt {
+    width: 50%;
+    height: 130px;
+    top: 0;
+    right: -6%;
+  }
+  .hero h2 {
+    font-size: 27px;
+    max-width: 72%;
+    margin-top: 17px;
+    text-shadow: 1px 1px 6px #151328;
+  }
+  .hero p {
+    font-size: 14px;
+    max-width: 92%;
+    text-shadow: 0 1px 6px #121323;
+  }
+  .heroActions {
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+  .heroActions button {
+    flex: auto;
+    height: 42px;
+    font-size: 14px;
+    gap: 6px;
+    padding: 0 10px;
+    margin: 0;
+  }
+  .learnTabs {
+    gap: 12px;
+    justify-content: space-between;
+    overflow: auto;
+  }
+  .learnTabs button {
+    gap: 5px;
+    font-size: 14px;
+  }
+  .lessonRow {
+    height: auto;
+    min-height: 66px;
+    gap: 10px;
+    padding: 11px 12px;
+    width: 100%;
+  }
+  .lessonRow .rowText {
+    min-width: 0;
+    flex: 1;
+  }
+  .rowText strong,
+  .rowText small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .lessonRow > .i {
+    display: none;
+  }
+  .lessonRow .xp {
+    font-size: 12px;
+  }
+  .lessonList,
+  .homegrid > *,
+  .lessonBlock {
+    min-width: 0;
+  }
+  #panes:not([hidden]) {
+    display: flex;
+    margin: 0 12px 10px;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: #191b28;
+    flex: none;
+  }
+  #panes button {
+    flex: 1;
+    min-height: 35px;
+    color: #b8b7d2;
+    font-size: 14px;
+  }
+  #panes [aria-pressed='true'] {
+    color: white;
+    background: #6546cc;
+    border-radius: 9px;
+  }
+  #view:is(.unit, .lesson, .lab) {
+    padding: 0 10px 10px;
+    overflow: auto;
+  }
+  #shell .workspace,
+  #shell .workspace .ide {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 0;
+  }
+  #view .workspace :is(.study, .ide, .result, .editor, .abRight) {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+  }
+  #view[data-pane='read'] .workspace :is(.ide, .abRight),
+  #view:not([data-pane='read']) .workspace .study,
+  #view[data-pane='code'] .workspace .result,
+  #view[data-pane='out'] .workspace .editor,
+  .divider {
+    display: none !important;
+  }
+  #view .studyScroll {
+    padding: 18px;
+    overflow-wrap: anywhere;
+  }
+  .tabs,
+  .ioSwitch,
+  .filters,
+  .actions,
+  .abHeader,
+  .abSimFoot,
+  .heroActions,
+  .abMore,
+  .learnTabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs {
+    gap: 14px;
+    padding-inline: 12px;
+  }
+  #view .editorHeader {
+    gap: 9px;
+    padding-inline: 12px;
+  }
+  #view .dialect {
+    display: none;
+  }
+  #view .editActions {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px;
+  }
+  #view .editActions > div {
+    display: flex;
+    flex: 1;
+    justify-content: space-evenly;
+  }
+  #view .editActions > div button {
+    font-size: 13px;
+    padding: 0 8px;
+    min-height: 42px;
+  }
+  #view .editActions > div button svg {
+    display: none;
+  }
+  #view .editActions .hintBtn {
+    display: flex;
+  }
+  #view .editActions .hintBtn span {
+    display: none;
+  }
+  textarea,
+  input,
+  select {
+    font-size: 16px;
+  }
+  #view .abSamples {
+    padding: 12px;
+    gap: 8px;
+  }
+  .abSamples > div {
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 9px;
+  }
+  .abSamples b {
+    font-size: 16px;
+  }
+  .abRight {
+    gap: 10px;
+    overflow: auto;
+  }
+  .abRight .card {
+    flex: none;
+    overflow: visible;
+  }
+  .abHeader,
+  .abSimFoot,
+  .actions {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 8px;
+  }
+  .abHeader strong {
+    width: 100%;
+  }
+  .abHeader button {
+    flex: 1;
+  }
+  .abAnswer .answerScroll {
+    overflow: visible;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  #dialog,
+  #dialog.wide {
+    width: calc(100vw - 16px);
+    max-width: 620px;
+    max-height: 90dvh;
+    margin: auto;
+    border-radius: 16px;
+  }
+  #dialog .modalHead {
+    padding: 12px 14px;
+  }
+  .modalHead h2 {
+    font-size: 17px;
+  }
+  #dialog .modalBody {
+    padding: 14px;
+    overflow: auto;
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  #dialog .modalBody:has(#replay) {
+    padding: 0;
+  }
+  #replay {
+    height: 76dvh;
+    width: 100%;
+  }
+  .traceLayout {
+    display: flex;
+    flex-direction: column;
+  }
+  .stepRail {
+    display: none;
+  }
+  .traceFrame {
+    padding: 12px;
+    overflow: auto;
+    flex: 1;
+  }
+  .traceControls {
+    flex-wrap: wrap;
+    padding: 9px;
+    gap: 6px;
+  }
+  #replay .traceControls button {
+    font-size: 13px;
+    min-width: 0;
+    padding: 0 10px;
+  }
+  .traceProgress {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .traceTop,
+  .traceStats,
+  .traceTop h3 {
+    flex-wrap: wrap;
+  }
+  .traceSheets {
+    min-height: 140px;
+  }
+  .traceSheets.split {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+  .traceSheet {
+    min-height: 115px;
+  }
+  #dialog .simBody,
+  #dialog .modelBody {
+    height: auto;
+    max-height: none;
+  }
+  #dialog .simColumns {
+    padding: 6px;
+  }
+  #toast {
+    max-width: 94vw;
+    white-space: normal;
+  }
+  @media (max-width: 370px) {
+    .heroActions button {
+      font-size: 12px;
+      padding: 0 6px;
+    }
+    .learnTabs .blitzLink span,
+    .tools .stat:has(.orange),
+    #view .editActions .hintBtn {
+      display: none;
+    }
+    .learnTabs {
+      gap: 7px;
+    }
+    .hero {
+      padding: 14px;
+    }
+  }
+}
+@media (max-width: 960px) {
+  .hero .spaceArt {
+    width: 330px;
+    height: 140px;
+    top: -2px;
+    right: -19px;
+    mask-image: linear-gradient(to bottom, black 54%, transparent 98%), linear-gradient(to left, black 34%, transparent 59%);
+  }
+  .heroText p {
+    max-width: 85%;
+  }
+  #view .editor .codeKeys {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 8px;
+    background: #171824;
+    scrollbar-width: none;
+  }
+  .codeKeys button {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: #cfbaff;
+    min-width: 35px;
+    padding: 9px;
+    background: #29273c;
+    border-radius: 9px;
+  }
+  #dialog .traceControls .autoStep {
+    font-size: 0;
+    width: 38px;
+    gap: 0;
+  }
+  #dialog .traceControls .autoStep svg {
+    display: block;
+  }
+  .traceControls #traceSpeed {
+    width: 56px;
+  }
+  #dialog .modalHead .replayBadge {
+    display: none;
+  }
+  #dialog .traceTop h3 {
+    font-size: 16px;
+  }
+  #dialog .traceStats {
+    gap: 6px;
+  }
+  #dialog .traceLayout {
+    overflow: auto;
+  }
+  #dialog .traceSheets {
+    flex-shrink: 0;
+  }
+  #dialog .traceFrame {
+    min-height: 0;
+  }
+}
+@media (min-width: 961px) {
+  .codeKeys {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  #dialog .vz-shell {
+    padding: 0;
+    gap: 14px;
+  }
+  .vz-tools,
+  .vz-options,
+  .vz-nav,
+  .vz-nav > div {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .vz-nav > div {
+    order: 3;
+    width: 100%;
+    justify-content: space-evenly;
+  }
+  .vz-nav > div button {
+    flex: 1;
+    min-width: 26px;
+    min-height: 33px;
+  }
+  .vz-art {
+    overflow: auto;
+    padding: 10px;
+  }
+  .vz-duo,
+  .vz-flow,
+  .vz-cohorts,
+  .vz-links {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .vz-arrow {
+    transform: rotate(90deg);
+  }
+  .vz-sheet {
+    overflow: auto;
+  }
+  .vz-grid {
+    min-width: 340px;
+  }
+  .vz-window,
+  .vz-buckets,
+  .vz-bars {
+    min-width: 490px;
+  }
+  .vz-art:has(.vz-bars) {
+    padding-bottom: 25px;
+  }
+  #dialog .vz-slider {
+    min-width: 100%;
+  }
+  #dialog .vz-links svg {
+    max-width: 100%;
+  }
+  .vz-code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  #view .editor {
+    min-height: 245px;
+  }
+  #view .editspace #sql,
+  #view .editspace pre {
+    font-size: max(var(--fontsize), 16px);
+  }
+  #view .studyScroll p {
+    overflow-wrap: anywhere;
+  }
+  #view .hero .spaceArt {
+    width: 295px;
+    height: 130px;
+    right: -24px;
+    top: 0;
+    mask-image: linear-gradient(to bottom, black 60%, transparent), linear-gradient(to left, black 42%, transparent 60%);
+    background-position: 80% center;
+  }
+  #view.home .hero p {
+    max-width: 78%;
+  }
+  #view .hero h2 {
+    font-size: 25px;
+  }
+  #view .editor .editActions > div {
+    min-width: 0;
+  }
+  #dialog .modelBody .tableScroll {
+    max-height: 46dvh;
+    overflow: auto;
+  }
+  #dialog .abBuilder #buildCode {
+    min-height: 140px;
+  }
+  #dialog .simValues {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #dialog .setting {
+    gap: 10px;
+  }
+  #dialog .setting > div {
+    flex-shrink: 0;
+  }
+  #dialog .actions.spaced {
+    padding: 12px 0;
+  }
+}

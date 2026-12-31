@@ -1,0 +1,114 @@
+/* Lesson input and expected output */
+.ioCard{margin-top:16px;border:1px solid #36384c;background:#141520;border-radius:13px;overflow:hidden;font-size:13px;line-height:1.55}
+.ioBlock{padding:14px 15px}
+.ioBlock+.ioBlock{border-top:1px solid var(--stroke)}
+.ioBlock h4,.ioBar,.ioSwitch,.ioSource>span,.ioLegend,.ioFields{display:flex;align-items:center;gap:8px}
+.ioBlock h4{margin:0 0 9px;color:#8abffd;font-size:14px;font-weight:600}
+.ioBlock+.ioBlock h4{color:var(--green)}
+.ioSource{display:block;width:100%;text-align:left;background:#1f2332;padding:10px 11px;border:1px solid #303748;white-space:normal;line-height:1.5}
+.ioSource:hover{background:#242a3c;border-color:#5872a2}
+.ioSource+.ioSource{margin-top:7px}
+.ioSource b{font:550 13px var(--mono);color:#abceff}
+.ioSource small{margin-left:auto;font-size:12px}
+.ioSource code{background:none;color:#c0c3d7;display:block;margin-top:3px;padding:0}
+.ioFields{flex-wrap:wrap;gap:4px;margin:9px 0}
+.ioFields code{padding:3px 6px}
+.ioRules{color:#abaec3;margin-top:8px;display:grid;gap:4px;font-size:12.5px}
+.ioBlock .textBtn{font-size:13px;margin-top:6px;padding-bottom:0}
+.ioShape{color:#e1e3f2;font-size:14px}
+.ioViewer{padding:18px 22px;display:flex;flex-direction:column;min-width:0;width:100%;max-height:73vh}
+.ioViewer .tableScroll{flex:1 1 auto;border-radius:10px;border:1px solid var(--stroke);background:#151620}
+.ioSwitch{gap:4px;flex-shrink:0;flex-wrap:wrap}
+.ioSwitch button{height:31px;color:#b1b5cb;font-weight:535;font-size:13px;padding:0 13px;background:#262834}
+.ioSwitch button.selected,.ioSwitch button:hover{background:#8c6bff2c;color:#cebeff}
+.ioBar{margin:20px 0 11px;justify-content:space-between}
+.ioLegend{gap:7px 17px;flex-wrap:wrap;color:#ccd0e1;font-size:13px}
+.ioLegend small{font-size:11px;margin:0 2px}
+.ioViewer .tableScroll{margin:14px 0 12px}
+.ioNote{flex-shrink:0}
+.sampleTitle .traceBtn{margin-left:auto}
+.traceBtn.secondary{color:#c6b5ff;background:#976aff18;border-color:#a889ff49}
+.traceBtn.secondary:hover{background:#976aff30;border-color:#a889ff9a}
+.editor{container-type:inline-size}
+@container(max-width:630px){.editActions kbd{display:none}.editActions .primary,.editActions .secondary{padding:0 11px}.editActions .soft{max-width:160px}}
+@container(max-width:528px){.editActions .hintBtn span,.editActions .soft{display:none}.editActions{padding:8px 11px}.editActions>div{gap:6px;margin-left:auto}}
+@container(max-width:440px){.editActions>div button{font-size:13px;padding:0 8px;gap:5px}.editActions>div [data-a=run] svg,.editActions>div [data-a=check] svg{display:none}}
+@container(max-width:361px){.editActions .hintBtn,.editActions .traceBtn svg{display:none}.editActions>div{margin:0 auto}.editActions>div button{padding:0 6px!important;font-size:12px!important}}
+
+/* Logical SQL execution viewer */
+dialog.traceWindow{width:min(1210px,94vw);max-width:94vw;height:min(832px,91vh);max-height:91vh;background:#171824}
+.traceWindow .modalHead{padding:13px 18px 13px 23px;justify-content:flex-start;gap:12px;flex:none}
+.traceWindow .modalHead h2{font-size:19px}
+.traceWindow .modalHead .textBtn{margin-left:auto;font-size:13px;margin-right:15px}
+.replayBadge{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#956dff27;color:#c7acff}
+.traceWindow .modalBody{flex:1;overflow:hidden}
+.traceError{display:flex;align-items:flex-start;gap:10px;white-space:pre-wrap;color:var(--danger);padding-bottom:13px;line-height:1.5}
+#replay,.stepRail,.traceFrame,.traceSheet{display:flex;flex-direction:column;min-height:0;min-width:0}
+#replay{width:100%;cursor:default}
+.traceLayout{flex:1;min-height:0;display:grid;grid-template-columns:clamp(196px,19.5vw,251px) minmax(0,1fr)}
+.stepRail{background:#13141e;border-right:1px solid var(--divider);padding:22px 13px 17px;gap:14px}
+.stepRail>.label{padding:0 9px;font-size:10.5px}
+.stepRail>small{font-size:12px;line-height:1.5;padding:0 8px;color:#989bb2}
+.railEntries{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.railItem{display:grid;position:relative;grid-template-columns:27px 1fr auto;gap:10px;height:48px;align-items:center;justify-items:start;padding:0 12px 0 9px;border-radius:10px;color:#bdc0d5;border:1px solid transparent;text-align:left}
+.railItem:not(:last-child):after{position:absolute;content:"";height:27px;width:1px;left:22px;top:36px;background:#36374b}
+.railItem b{font:550 13px var(--mono);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.railItem small{font-size:12px;font-variant-numeric:tabular-nums}
+.stepN{display:grid;place-items:center;height:27px;width:27px;background:#212331;border:1px solid #36384c;border-radius:50%;font-weight:550;font-size:12px;color:#acafc9;z-index:1}
+.railItem.past .stepN{color:#c3b0ff;background:#30284e;border-color:#594188}
+.railItem.past:after{background:#8869ff}
+.railItem:hover{background:#242535}
+.railItem.current{color:#e3daff;background:linear-gradient(100deg,#8661ff35,#986af91a);border-color:#8967fc45}
+.railItem.current .stepN{background:var(--accent);border-color:#bea8ff78;color:white;box-shadow:0 0 0 4px #956cff16}
+.railItem.current small{color:#c3afff}
+.traceFrame{padding:20px 23px;gap:13px}
+.traceInfo{flex:none}
+.traceTop,.traceTop h3,.traceStats,.traceStats strong,.traceControls,.traceProgress,.sheetCaption{display:flex;align-items:center;gap:12px}
+.traceTop{justify-content:space-between;height:34px}
+.traceTop h3{font:650 20px var(--mono);color:#c2adff;letter-spacing:-.3px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.traceTop h3 span{color:#ededfa;font:575 17px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.25px}
+.traceTop h3 span:before{content:"·";color:#85879a;padding-right:10px}
+.traceTop .secondary{font-size:13px;height:33px;padding:0 12px}
+.traceTop .chosen{color:#c6b4ff;border-color:#7757ce;background:#926bff18}
+.traceInfo p{margin:7px 0 12px;color:#bec2d7;line-height:1.5;font-size:14px}
+.traceCode pre{font-size:14px;max-height:12vh;overflow:auto;margin:0;cursor:text;line-height:1.5;background:#0f1019}
+.traceCode.allSQL pre{max-height:24vh}
+.traceStats{margin-top:14px;font-size:13px;min-height:24px;color:var(--muted)}
+.traceStats strong{font-size:14px;color:#7ce6c1;gap:7px;font-variant-numeric:tabular-nums}
+.traceStats span{border-left:1px solid #40435a;padding-left:13px}
+.traceStats .textBtn{margin-left:auto;font-size:13px}
+.traceSheets{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1;min-height:0;gap:12px}
+.traceSheets.split{grid-template-columns:repeat(2,minmax(0,1fr))}
+.traceSheet{border:1px solid #31344a;background:#14151e;border-radius:12px;overflow:hidden}
+.sheetCaption{height:38px;flex-shrink:0;justify-content:space-between;padding:0 13px;font-size:13px;color:#d9dbea;border-bottom:1px solid var(--stroke);background:#1b1d2b}
+.sheetCaption b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheetCaption small{font-size:12px;white-space:nowrap}
+.traceSheet th,.traceSheet td{padding:9px 13px}
+.traceSheet .tableScroll{scrollbar-color:#43465c transparent}
+.split .index{padding-left:6px;width:31px;padding-right:8px}
+.split th,.split td{padding:8px 10px}
+.traceSheet .added td,.traceSheet .newCell .changed{color:#91f5ca;background:#39c7911f}
+.traceSheet .removed td,.traceSheet .oldCell .changed{color:#ffabb5;background:#f168801c}
+.traceSheet .moved td.index{color:#93baff;background:#548deb21}
+.traceControls{flex:none;padding:14px 21px;border-top:1px solid #303143;background:#191b29;gap:10px}
+.traceControls .secondary,.traceControls .primary{min-width:102px;height:37px}
+.traceControls .autoStep{min-width:126px}
+.traceControls [data-a=traceNext]{min-width:136px}
+#traceSpeed{font-size:13px;color:#c7cbdd;background:#232533;height:36px;min-width:64px;border:1px solid #393c4d;border-radius:9px;cursor:pointer;padding:0 7px}
+.traceProgress{flex:1;margin:0 15px;font-size:13px;color:#c5c6dc;gap:17px}
+.traceProgress i{display:block;height:5px;flex:1;background:#35364a;border-radius:5px;overflow:hidden}
+.traceProgress i:before{content:"";width:var(--pos);display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#7857fa,#bc9aff);transition:width .25s ease}
+@media(max-height:730px),(max-width:1050px){
+ .traceWindow .modalHead{padding:9px 15px}.stepRail{padding:15px 9px 11px;gap:10px}
+ .traceFrame{padding:13px 15px;gap:8px}.traceInfo p{margin:4px 0 8px;font-size:13px}
+ .traceStats{margin-top:8px}.traceTop h3{font-size:17px}.traceTop h3 span{font-size:15px}
+ .traceCode pre{padding:9px 11px;font-size:13px}.traceCode.allSQL pre{max-height:19vh}
+ .traceControls{padding:10px 15px}.sheetCaption{height:32px}.railEntries{gap:3px}
+ .railItem{height:40px;padding-right:7px;gap:6px}.railItem b{font-size:12px}
+ .railItem:not(:last-child):after{height:16px;top:32px}
+ .sheetCaption small{font-size:11px}.sheetCaption{gap:6px}
+ .traceSheet td,.traceSheet th{padding:7px 9px}
+}
+.allSQL mark{background:#a27aff3b;color:white;border-bottom:1px solid #ae93ff;border-radius:3px}
+.traceSheet th.freshCol{color:#8de9c3;background:#1a3535}
+.traceSheet th.lostCol{color:#f5a1b1;background:#3c2332}
