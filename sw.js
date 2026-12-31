@@ -1,4 +1,4 @@
-const version='sql-orbit-9b97f1165374b7'
+const version='sql-orbit-555dc5f0143a49'
 const assets=[
   "ab.js",
   "academy.css",
@@ -55,6 +55,9 @@ const assets=[
   "visuals.css",
   "visuals.js"
 ]
+self.addEventListener('message',event=>{
+ if(event.data?.type==='ORBIT_ACTIVATE')event.waitUntil(self.skipWaiting())
+})
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(assets.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))

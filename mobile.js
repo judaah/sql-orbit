@@ -151,18 +151,135 @@ document.addEventListener('change', async (e) => {
     toast('Проверьте файл прогресса SQL Orbit.');
   }
 });
+// A new worker is offered only after it has cached the entire offline course.
+const updateBar = document.createElement('section');
+updateBar.className = 'orbitUpdate';
+updateBar.hidden = true;
+updateBar.setAttribute('aria-label', 'Обновление SQL Orbit');
+updateBar.innerHTML = '<span role="status">Доступна новая версия</span>' +
+  '<button id="orbitLater">Позже</button><button class="primary" id="orbitInstall">Обновить</button>';
+document.querySelector('#bar').after(updateBar);
+
+let registration, pendingUpdate, dismissedUpdate, installingUpdate, checkingUpdate;
+let updateNote = '', lastCheck = 0, updateTimer;
+function renderUpdate() {
+  updateBar.hidden = !pendingUpdate || dismissedUpdate === pendingUpdate;
+  const busy = !!installingUpdate;
+  const caption = busy ? 'Обновляем…' : 'Обновить';
+  $('#orbitInstall').textContent = caption;
+  $('#orbitLater').disabled = $('#orbitInstall').disabled = busy;
+  const button = $('#orbitCheck');
+  if (!button) return;
+  button.disabled = busy || (!pendingUpdate && !!checkingUpdate);
+  button.textContent = pendingUpdate ? caption : checkingUpdate ? 'Проверяем…' : 'Проверить обновления';
+  $('#orbitStatus').textContent = updateNote || (pendingUpdate ? 'Доступна новая версия' : '');
+  $('#offlineStatus').textContent = window.orbitOffline ? 'Курсы доступны без интернета' :
+    'serviceWorker' in navigator ? 'Загрузка для работы без сети…' : 'Автономный режим недоступен';
+}
+function offerUpdate(worker) {
+  if (!worker || !registration.active || worker === registration.active) return;
+  pendingUpdate = worker;
+  updateNote = '';
+  renderUpdate();
+}
+function watchWorker(worker) {
+  if (!worker) return;
+  const upgrade = !!registration.active;
+  function inspect() {
+    if (worker.state === 'installed' && upgrade) offerUpdate(worker);
+    if (worker.state === 'redundant' && !installingUpdate) {
+      if (pendingUpdate === worker) pendingUpdate = null;
+      updateNote = 'Загрузка прервалась. Проверьте соединение и повторите попытку.';
+      renderUpdate();
+    }
+  }
+  worker.addEventListener('statechange', inspect);
+  inspect();
+}
+async function checkUpdate(manual = false) {
+  if (installingUpdate || checkingUpdate) return;
+  if (!manual && (document.hidden || Date.now() - lastCheck < 30000)) return;
+  if (!navigator.onLine || !registration) {
+    if (manual) {
+      updateNote = !navigator.onLine ? 'Для проверки нужен интернет.' : 'Проверка пока недоступна. Откройте приложение повторно.';
+      renderUpdate();
+    }
+    return;
+  }
+  lastCheck = Date.now();
+  checkingUpdate = true;
+  updateNote = '';
+  renderUpdate();
+  try {
+    await registration.update();
+    if (registration.waiting) offerUpdate(registration.waiting);
+    if (manual && !pendingUpdate)
+      updateNote = registration.installing ? 'Загружаем файлы…' : 'У вас последняя версия.';
+  } catch {
+    if (manual) updateNote = 'Не удалось проверить версию. Повторите попытку позже.';
+  } finally {
+    checkingUpdate = false;
+    renderUpdate();
+  }
+}
+function applyUpdate() {
+  if (!pendingUpdate || installingUpdate) return;
+  if (document.body.dataset.ready !== 'true' || (page === 'unit' ? unit?.busy : work?.busy && ['lesson','lab'].includes(page))) {
+    toast('Дождитесь окончания загрузки или проверки задания.');
+    return;
+  }
+  const worker = pendingUpdate;
+  installingUpdate = worker;
+  updateNote = '';
+  renderUpdate();
+  function retry() {
+    installingUpdate = null;
+    updateNote = 'Не удалось обновить. Попробуйте ещё раз.';
+    renderUpdate();
+    toast(updateNote);
+  }
+  try {
+    // All edits are saved on input. Do not overwrite a newer draft from another tab.
+    if (navigator.serviceWorker.controller === worker) return location.reload();
+    worker.postMessage({type:'ORBIT_ACTIVATE'});
+    updateTimer = setTimeout(retry, 15000);
+  } catch { retry(); }
+}
+$('#orbitLater').onclick = () => { dismissedUpdate = pendingUpdate; renderUpdate(); };
+$('#orbitInstall').onclick = applyUpdate;
+document.addEventListener('click', event => {
+  if (event.target.closest('#orbitCheck')) pendingUpdate ? applyUpdate() : checkUpdate(true);
+});
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker
-    .register('./sw.js')
-    .then(() => navigator.serviceWorker.ready)
-    .then(() => {
-      window.orbitOffline = true;
-      const label = document.querySelector('#offlineStatus');
-      if (label) label.textContent = 'Курсы доступны без интернета';
-    })
-    .catch(() => {
-      window.orbitOffline = false;
-    });
+  const workers = navigator.serviceWorker;
+  workers.addEventListener('controllerchange', () => {
+    if (installingUpdate) {
+      clearTimeout(updateTimer);
+      location.reload();
+    } else if (pendingUpdate && workers.controller === pendingUpdate) {
+      // Another tab installed it. Keep this tab's lesson open until confirmation.
+      dismissedUpdate = null;
+      renderUpdate();
+    }
+  });
+  workers.register('./sw.js', {updateViaCache:'none'}).then(reg => {
+    registration = reg;
+    reg.addEventListener('updatefound', () => watchWorker(reg.installing));
+    watchWorker(reg.installing);
+    offerUpdate(reg.waiting);
+    lastCheck = Date.now();
+    document.addEventListener('visibilitychange', () => checkUpdate());
+    window.addEventListener('pageshow', () => checkUpdate());
+    window.addEventListener('online', () => { lastCheck = 0; checkUpdate(); });
+    setInterval(() => checkUpdate(), 3600000);
+    return workers.ready;
+  }).then(() => {
+    window.orbitOffline = true;
+    renderUpdate();
+  }).catch(() => {
+    updateNote = 'Не удалось подключить обновления. Проверьте доступ к сети.';
+    renderUpdate();
+  });
 }
 new MutationObserver(() => {
   const area = document.querySelector('#sql');

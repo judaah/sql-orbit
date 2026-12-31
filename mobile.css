@@ -654,3 +654,29 @@
   #view .abSamples>div>span{justify-self:center;width:30px}
   #view .abAnswer .editActions{justify-content:space-between}
 }
+
+.orbitUpdate:not([hidden]), .orbitSettings {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:14px;
+}
+.orbitUpdate:not([hidden]) {
+  flex:none;
+  margin:0 var(--pad) 10px;
+  padding:6px 10px 6px 14px;
+  border:1px solid #534779;
+  border-radius:14px;
+  background:linear-gradient(110deg,#302754,#211e35);
+  color:#ece5ff;
+}
+.orbitUpdate span {flex:1;min-width:80px;line-height:1.3;font-weight:550}
+.orbitUpdate button {min-height:42px;padding:0 6px;color:#cbbaff}
+.orbitUpdate .primary {padding:0 13px;color:#fff;font-weight:600}
+.orbitSettings {margin:14px 0;color:var(--lav)}
+.orbitSettings span:empty {display:none}
+@media(max-width:365px) {
+  .orbitUpdate:not([hidden]) {margin-inline:9px;gap:4px;font-size:13px;padding:5px 7px 5px 10px}
+  .orbitUpdate .primary {padding:0 9px}
+}
