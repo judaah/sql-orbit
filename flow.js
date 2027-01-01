@@ -142,7 +142,7 @@ function flowHints(level) {
   seen[l.id]=n;
   if (sql) drawHints(); else mHints();
   save();
-  const html=l.hints.slice(0,n).map((h,i)=>'<div class="hint"><b>Подсказка '+(i+1)+'</b>'+fmt(h)+'</div>').join('');
+  const html=l.hints.slice(0,n).map((h,i)=>'<div class="hint"><b>'+hintLabel(i)+'</b>'+fmt(h)+'</div>').join('');
   const solution=n===3 ? '<div class="answer">'+(sql?snippet(l.solution):ab?abSolution(l):pySnippet(l.solution))+'</div>' : '';
   const more=n===3?'':flowBtn('help'+(n+1), n===1?'Ещё подсказка':'Показать решение');
   modal('Подсказки',html+solution+'<div class="actions">'+more+btn('close','К заданию','primary')+'</div>');

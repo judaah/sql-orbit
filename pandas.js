@@ -23,7 +23,7 @@ function pyRead(schema){
     box.innerHTML=`<h2 class="dbTitle">Таблицы магазина</h2><p class="muted small">Они уже доступны как DataFrame. pandas загружен под именем pd. Для вывода оставьте нужную переменную последней строкой.</p>${tables.map(pyInput).join('')}<div class="sampleTitle"><b>Быстрый старт</b></div>${pySnippet(pyStart)}${btn('pyQuick','Разобрать пример','textBtn')}`;
     return;
  }
- box.innerHTML=mTitle()+`<div class="theory">${fmt(l.theory)}<div class="sampleTitle"><b>Пример</b>${btn('pyExample',icon('flow',16)+'По шагам','textBtn')}</div>${pySnippet(l.example)}<div id="predict">${prediction(l)}</div>${checkpoint('py',l.id)}</div>
+ box.innerHTML=mTitle()+`<div class="theory">${fmt(l.theory)}<div class="sampleTitle"><b>Пример</b>${btn('pyExample',icon('flow',16)+'По шагам','textBtn')}</div>${pySnippet(l.example)}<div id="predict">${prediction(l)}</div>${exampleGuide(l)}${checkpoint('py',l.id)}</div>
  <div class="mission"><h3>${icon('target',18,'lav')} Задание</h3>${fmt(l.task)}
  <div class="ioCard"><div class="ioBlock"><h4>${icon('db',16)} Ввод</h4>${l.tables.map(n=>pyInput(schemaOf(n))).join('')}</div>
  <div class="ioBlock"><h4>${icon('table',16)} Вывод</h4><div class="ioFields">${l.expected.cols.map(c=>`<code>${esc(c)}</code>`).join('')}</div>
@@ -121,7 +121,16 @@ function pyAction(a,v){
  case 'pyGraph':return graphView(unit.tab==='sample'?unit.l.expected:unit.grid,false);
  case 'mDiff':return showDifference({diff:unit.diff,grid:unit.grid,expected:unit.l.expected});
  case 'pyHelp':return modal('Памятка по pandas',`<div class="explain"><p>В учебном Python доступны присваивания, срезы, маски, арифметика и методы pandas. Выводится последняя строка. Циклы, собственные функции, query, eval, файлы, сеть и сторонние импорты недоступны.</p>
- ${[['Выбор столбцов',"products[['name', 'price']]"],['Отбор',"products.loc[products['price'] > 900, ['name']]"],['Сортировка',"products.sort_values('stock', ascending=False).head(3)"],['Группировка',"orders.groupby('status', as_index=False).agg(total=('amount','sum'))"],['Связи',"orders.merge(customers, left_on='customer_id', right_on='id', how='left')"],['Даты',"pd.to_datetime(orders['ordered_at']).dt.month"],['Окна',"orders['amount'].rolling(3, min_periods=1).mean()"]].map(([name,s])=>'<h3>'+name+'</h3>'+pySnippet(s)).join('')}</div>`);
+ ${[
+ ['Столбцы и строки',"products[['name', 'price']].head(3)",'Внутренний список задаёт два поля. Метод head оставит первые три товара.'],
+ ['Отбор по условию',"m = products['price'] > 900\nproducts.loc[m, ['name']]",'В m по одному True или False на каждый товар. Перед запятой выбираем строки, после неё — поля.'],
+ ['Сортировка',"products.sort_values(['stock', 'id'], ascending=[False, True]).head(3)",'Первым идёт самый большой запас. При равенстве раньше окажется меньший номер.'],
+ ['Пропуски',"customers[['name', 'email']].fillna({'email': 'нет адреса'})",'Сохраняем покупателей и заменяем только пропущенные адреса. Пустая строка останется строкой.'],
+ ['Группировка',"orders.groupby('status', as_index=False).agg(total=('amount','sum'))",'Одна строка результата соответствует одному статусу. Поле total содержит сумму его чеков.'],
+ ['Соединение',"orders.merge(customers, left_on='customer_id', right_on='id', how='left')",'У каждого заказа ищем покупателя. Заказ без совпадения останется, поля покупателя будут пустыми.'],
+ ['Даты',"d = pd.to_datetime(orders['ordered_at'])\nd.dt.strftime('%Y-%m')",'Из 3 января 2025 года получится ключ 2025-01. Для номера месяца как числа используйте d.dt.month.'],
+ ['Скользящее среднее',"x = orders.sort_values(['ordered_at', 'id'])\nx['amount'].rolling(3, min_periods=1).mean()",'В начале доступен только один чек. С третьей строки усредняются текущий чек и два предыдущих.']
+ ].map(([name,s,why])=>'<h3>'+name+'</h3>'+pySnippet(s)+'<p>'+esc(why)+'</p>').join('')}</div>`);
  }
 }
 const pyModels=['Сравнить с SQL','Порог цены','Уникальные значения','Внутри группы','Как работает merge','Размер окна','Проверка выручки'];
@@ -181,6 +190,6 @@ function prediction(l){
  const picked=unit.prediction;
  return `<div class="forecast"><div>Какой размер у таблицы вывода примера?</div><small>Строки × столбцы, без индекса. Число показываем как 1 × 1, Series — одним столбцом.</small>
  <div class="ioSwitch">${ordered.map(v=>btn('pyPredict',v,v===picked?(v===correct?'hit':'miss'):'','',v)).join('')}</div>
- ${picked?`<small>${picked===correct?'Верно. '+rowCount(l.sample)+' · '+colCount(l.sample)+'.':'Попробуйте ещё раз. Посмотрите, меняет ли операция число строк или число полей.'}</small>
+ ${picked?`<small>${picked===correct?'Верно. '+rowCount(l.sample)+' · '+colCount(l.sample)+'.':picked.split(' × ')[0]===String(n)?'Число строк верное. Проверьте заголовки. Индекс слева не входит в число столбцов.':'Проверьте число строк после последней операции. В «Разборе примера» есть пояснение.'}</small>
  ${btn('pyViewDemo','Сверить с таблицей '+icon('arrow',13),'textBtn')}`:''}</div>`;
 }

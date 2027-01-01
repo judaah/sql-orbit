@@ -157,11 +157,14 @@ function puzzleScreen(){
    return;
  }
  const ready=chosen.length===p.pieces.length;
+ const previous=$('.pBody .studyNote');
+ const showHint=prefix!==null || (chosen.length>0 && !!previous?.open);
  const place=(i,k)=>btn('unpiece',`<small>${k+1}</small><span>${paint(p.pieces[i])}</span>${icon('close',14)}`,'inPiece '+(prefix===null?'':k===prefix?'wrong':k<prefix?'correct':''),'Убрать строку '+(k+1),k);
- modal('Пазл · '+p.title,`<div class="pBody"><h3>${esc(p.task)}</h3><p class="muted">Нажимайте на фрагменты по порядку. Нажмите на строку справа, чтобы вернуть её.</p>
+ modal('Пазл · '+p.title,`<div class="pBody"><h3>${esc(p.task)}</h3><p class="muted">Выбирайте фрагменты по порядку. Нажмите на собранную строку, чтобы вернуть её в список.</p>
+ ${studyNote('Подсказка к пазлу',p.hint,showHint)}
  <div class="pBoard"><div><div class="label">Фрагменты</div>${pool.filter(i=>!chosen.includes(i)).map(i=>btn('piece',`<span>${paint(p.pieces[i])}</span>${icon('plus',15)}`,'piece','',i)).join('')||'<small>Все фрагменты выбраны. Проверьте порядок.</small>'}</div>
- <div><div class="label">Ваш запрос · ${chosen.length} / ${pool.length}</div>${chosen.map(place).join('')}${!ready?`<div class="pNext">${chosen.length+1} &nbsp; Выберите фрагмент слева</div>`:''}</div></div>
- ${prefix!==null?`<p class="danger">Первое расхождение в строке ${prefix+1}. ${prefix===0?'С чего начинается команда?':'Проверьте, что должно идти после предыдущего фрагмента.'}</p>`:''}
+ <div><div class="label">Ваш запрос · ${chosen.length} / ${pool.length}</div>${chosen.map(place).join('')}${!ready?`<div class="pNext">${chosen.length+1} &nbsp; Выберите фрагмент</div>`:''}</div></div>
+ ${prefix!==null?`<p class="danger">Первое расхождение в строке ${prefix+1}. Нажмите на выделенную строку и выберите другой фрагмент.</p>`:''}
  ${error?`<p class="danger">${esc(error)}</p>`:''}
  <div class="actions">${btn('pieceList',icon('back',16)+'К пазлам','textBtn','',p.stage)}${btn('pieceReset',icon('reset',16)+'Заново','secondary')}${btn('pieceCheck',icon('check',16)+'Проверить','primary')}</div></div>`,true);
  $('[data-a=pieceCheck]').disabled=!ready;

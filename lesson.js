@@ -88,7 +88,7 @@ function studyTab(tab){
  if(tab==='theory'){
   const siblings=group(stage,l.extra),previous=siblings[l.position-1],next=siblings[l.position+1];
   el.innerHTML=`<div class="lessonTitle"><div class="eyebrow"><span>${lessonMarker()} ${pad(l.position+1)}</span><span id="credit">${done(current)?'<span class="finished">Пройдено</span>':xp(stages[stage].xp)}</span>${bookmarkButton()}</div><h2>${esc(l.title)}</h2></div>
-  <div class="theory">${fmt(l.theory)}<div class="sampleLabel"><div class="label">Пример</div>${btn('runExample',icon('play',12)+'Результат примера','textBtn')}</div>${snippet(l.example)}${checkpoint('sql',l.id)}</div>
+  <div class="theory">${fmt(l.theory)}<div class="sampleLabel"><div class="label">Пример</div>${btn('runExample',icon('play',12)+'Результат примера','textBtn')}</div>${snippet(l.example)}${exampleGuide(l)}${checkpoint('sql',l.id)}</div>
   <div class="mission"><h3>${icon('target',19,'lav')} Задание</h3>${fmt(l.task)}<div id="conditions">${lessonIO(l)}</div></div>
   <div id="hints"></div>
   <div class="lessonPager">${previous?btn('lesson',icon('left',15)+'Назад','textBtn','Предыдущий урок',previous.id):btn('home',icon('list',16)+'К урокам','textBtn')}
@@ -120,7 +120,7 @@ function drawHints(){
    $('.lessonPager').firstElementChild.insertAdjacentHTML('afterend','<div id="mine">'+btn('mine','Мой ответ','textBtn')+'</div>');
  }
  const n=state.seenHints[current]||0;
- $('#hints').innerHTML=work.l.hints.slice(0,n).map((text,j)=>`<div class="hint"><b>${icon('bulb',16)} Подсказка ${j+1}</b>${fmt(text)}</div>`).join('')+
+ $('#hints').innerHTML=work.l.hints.slice(0,n).map((text,j)=>`<div class="hint"><b>${icon('bulb',16)} ${hintLabel(j)}</b>${fmt(text)}</div>`).join('')+
  (n===3?`<div class="answer"><div class="label">Один из вариантов</div>${snippet(work.l.solution)}<small>Попробуйте написать запрос своими словами и проверить его в редакторе.</small></div>`:'')+
  (n<2?btn('hint',icon('bulb',16,'gold')+(n?'Ещё подсказка':'Показать подсказку')+' · '+n+'/2','secondary full'):
   btn(n===2?'answer':'hideAnswer',icon('eye',16)+(n===2?'Показать решение':'Скрыть решение'),'secondary full'));

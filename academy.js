@@ -94,7 +94,7 @@ function mHints(){
  const {l,id,py}=unit,p=study.p;
  if(!$('#mHints'))return;
  const n=p.hints[id]||0;
- $('#mHints').innerHTML=l.hints.slice(0,n).map((h,i)=>`<div class="hint"><b>${icon('bulb',16)} Подсказка ${i+1}</b>${fmt(h)}</div>`).join('')+
+ $('#mHints').innerHTML=l.hints.slice(0,n).map((h,i)=>`<div class="hint"><b>${icon('bulb',16)} ${hintLabel(i)}</b>${fmt(h)}</div>`).join('')+
  (n===3?`<div class="answer"><div class="label">Разбор решения</div>${py?pySnippet(l.solution):abSolution(l)}</div>`:'')+
  btn('mHint',n===3?'Скрыть решение':n===2?'Показать решение':icon('bulb',16,'gold')+'Подсказка '+(n+1)+'/2','secondary full');
 }

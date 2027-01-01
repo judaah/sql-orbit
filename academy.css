@@ -194,3 +194,16 @@ table th.index:first-child{width:1%;text-align:center}
 .bankHeading,.bankHeading span{display:flex;align-items:center;gap:7px}
 .bankHeading{justify-content:space-between;color:#c2afff;font-weight:600;margin:14px 2px 4px;font-size:14px}
 .bankHeading small{font-variant-numeric:tabular-nums}
+.lessonTitle .bookmarkBtn{margin-right:0}
+.theory p code,.mission p code,.hint p code,.studyNote p code{-webkit-box-decoration-break:slice;box-decoration-break:slice}
+.studyNote{margin:12px 0 0;border:1px solid #394354;border-radius:12px;padding:0 14px;background:#1a2431;overflow-wrap:anywhere}
+.studyNote>summary{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:1.35;min-height:45px;padding:9px 0;color:#99dfdb}
+.studyNote[open]{border-color:#416467}
+.studyNote[open]>summary{color:#adf1de}
+.studyNote>summary>.i:last-child{color:inherit;opacity:.85}
+.studyNote p,.theory .studyNote p,.articleBody .studyNote p{font-size:14px;line-height:1.55;color:#d0dee6;margin:0 0 13px}
+.studyNote code{color:#ace9dc;background:#5cddbc12}
+.article .studyNote>summary{height:auto;min-height:45px;gap:8px;padding:9px 0}
+.article:not([open]) .studyNote>summary>.i:last-child,.article[open] .studyNote:not([open])>summary>.i:last-child{transform:none}
+.explain p{overflow-wrap:anywhere}
+.explain .snippet+p{margin-top:8px;font-size:14px}

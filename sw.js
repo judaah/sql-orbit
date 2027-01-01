@@ -1,4 +1,4 @@
-const version='sql-orbit-4ad863418b69d4'
+const version='sql-orbit-5d5002338fa22a'
 const assets=[
   "ab.js",
   "academy.css",

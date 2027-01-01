@@ -183,6 +183,19 @@ const abCases=[
   "У первого участника за неделю две оплаты и возврат, у второго нет событий. В витрине останутся две строки с флагами (1, 1) и (0, 0). Если потерять второго при соединении, конверсия подскочит с 50 до 100 %."
 ];
 
+// Keep the example and the exercise answer independent, including on phones.
+function studyNote(label, text, expanded=false) {
+ if (!text) return '';
+ return '<details class="studyNote"'+(expanded?' open':'')+'><summary>'+icon('bulb',17)+
+   esc(label)+icon('down',15)+'</summary>'+fmt(text)+'</details>';
+}
+function exampleGuide(l) {
+ return studyNote('Разбор примера', l.walkthrough);
+}
+function hintLabel(i) {
+ return i ? 'Подсказка 2 · Следующий шаг' : 'Подсказка 1 · С чего начать';
+}
+
 function checkpoint(course,id) {
  const [question,right,other,why]=course==='sql'?(lessons[id].checkpoint||sqlChecks[id]):(pandasTasks[id].checkpoint||pyChecks[id]);
  const options=Math.random()<.5?[right,other]:[other,right];
