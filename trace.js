@@ -34,7 +34,7 @@ function ioTable(value){
  <div class="ioSwitch">${modes.map(([v,label])=>btn('ioTable',label,v===value?'selected':'','',v)).join('')}</div>
  <div class="ioBar"><strong>${esc(title)}</strong><small>${rowCount(grid)} · ${colCount(grid)}</small></div>
  ${desc}${dataGrid(grid)}
- <small class="ioNote">${output?'Это образец для текущих данных. При проверке используется и второй набор строк.':'Показаны нужные для задания поля. Все столбцы доступны в разделе «Таблицы».'}</small>
+ <small class="ioNote">${output?'Это образец для текущих данных. При проверке используются ещё два набора строк.':'Показаны нужные для задания поля. Все столбцы доступны в разделе «Таблицы».'}</small>
  </div>`,true);
 }
 

@@ -11,7 +11,7 @@ function abWorkspace(){
  <div id="reading" class="studyScroll">${mTitle()}
  <div class="theory">${fmt(l.theory)}<div class="sampleTitle"><b>Пример</b></div><div class="abExample">${esc(l.example??abCases[l.id])}</div></div>
  <div class="mission"><h3>${icon('target',18,'lav')} Задание</h3>${fmt(l.task)}
- <div class="ioCard"><div class="ioBlock"><h4>${icon('db',15)} Ввод</h4><div class="abInputs">${Object.entries(l.opts).filter(([k])=>k!=='seed'||l.id===9).map(([k,v])=>`<span>${controlAB[k][0]} <b>${fmtAB(v)}</b></span>`).join('')}</div></div>
+ <div class="ioCard"><div class="ioBlock"><h4>${icon('db',15)} Ввод</h4><div class="abInputs">${Object.entries(l.opts).filter(([k])=>k!=='seed'||l.id===9).map(([k,v])=>`<span>${k==='repeat'&&l.kind==='rates'?'Повторные оплаты B':controlAB[k][0]} <b>${fmtAB(v)}</b></span>`).join('')}</div></div>
  <div class="ioBlock"><h4>${icon('table',15)} Вывод</h4>${l.fields.map(f=>esc(f.name)).join(' · ')}<div class="ioRules">${l.fields.some(f=>!f.choices)?'Подойдёт дробь с точкой или запятой. ':''}Заполните поля и нажмите «Проверить».</div></div></div></div>
  ${locked?'':'<div id="mHints"></div>'+lessonFooter()}</div></section>
  <div class="abRight">${locked?planForm():abPanel(l)}</div></div>`;
@@ -59,16 +59,30 @@ function abSet(k,v){
  unit.feedback='';unit.success=false;$('#abFeedback').innerHTML='';
  document.querySelectorAll('.abField').forEach(el=>el.classList.remove('invalid','valid'));
 }
+// Accept decimal commas and conventional thousands separators. Reject
+// malformed groups before removing separators or converting the value.
+function parseABNumber(raw, places){
+ const s=String(raw??'').trim().replace(/^−/,'-');
+ if(!/^[+-]?(?:(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:[.,]\d*)?|[.,]\d+)$/.test(s))return NaN;
+ if(!places&&/[.,]\d*[1-9]/.test(s))return NaN;
+ const n=Number(s.replace(/[ \u00a0\u202f]/g,'').replace(',','.'));
+ return Number.isFinite(n)?n:NaN;
+}
+function correctABNumber(raw,answer,places){
+ const n=parseABNumber(raw,places);
+ if(!Number.isFinite(n)||!Number.isFinite(answer))return false;
+ if(places===0)return n===answer;
+ // Accept a correctly rounded result as well as a more precise answer.
+ return n===roundAB(answer,places)||Math.abs(n-answer)<0.5*10**(-places)-1e-12;
+}
 function abCheck(){
  const {l}=unit,d=study.p.drafts[l.id]||{},v=calcAB(l.kind,l.opts).v;
  let empty=false;const bad=[];
  l.fields.forEach((q,i)=>{
-   const s=d[i],raw=String(s??'').trim().replace('−','-');
-   const normalized=raw.replace(/(\d)[ \u00a0\u202f](?=\d{3}(?:[ ,.]|$))/g,'').replace(',','.');
-   const num=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)?Number(normalized):NaN;
+   const s=d[i];
    const blank=s==null||String(s).trim()==='';
    if(blank)empty=true;
-   const ok=!blank&&(q.choices?s===q.correct:Number.isFinite(num)&&Math.abs(num-v[q.key])<=(q.places ? 0.500001*10**(-q.places):1e-8));
+   const ok=!blank&&(q.choices?s===q.correct:correctABNumber(s,v[q.key],q.places));
    const el=document.querySelectorAll('.abField')[i];
    el.classList.remove('valid','invalid');el.classList.add(ok?'valid':'invalid');
    if(!ok)bad.push(q);
@@ -77,18 +91,19 @@ function abCheck(){
  if(!q)mCredit(true,l.why);
  else if(empty){unit.success=false;unit.feedback='Заполните все поля ответа.'}
  else{
-   const error=q.key==='pp'?'Вычтите две конверсии, выраженные в процентах. Не делите разницу на базу.':q.key==='rel'?'Разделите разницу на A и переведите в проценты.':q.key==='p'?'Введите p как долю, без умножения на 100.':l.hints[0];
+   const invalid=!q.choices&&!Number.isFinite(parseABNumber(d[l.fields.indexOf(q)],q.places));
+   const error=invalid?(q.places?'Введите число с запятой или точкой. Пробелом разделяйте только группы по три цифры.':'Введите целое число. Пробелом разделяйте только группы по три цифры.'):q.key==='pp'?'Вычтите две конверсии, выраженные в процентах. Не делите разницу на базу.':q.key==='rel'?'Разделите разницу на A и переведите в проценты.':q.key==='p'?'Введите p как долю, без умножения на 100.':l.hints[0];
    mCredit(false,'Проверьте «'+q.name+'». '+error);
  }
  $('#abFeedback').innerHTML=mBanner();
  if(q)document.querySelector('.abField.invalid')?.scrollIntoView({block:'nearest'});
 }
-function abTrace(kind,d){
- const r=calcAB(kind,d);
+function abTrace(kind,d,caution){
+ const r=calcAB(kind,d,caution);
  beginReplay('',r.steps,[],false,'ab');
 }
-function abSim(topic,opts=null){
- const kind=abKinds[topic];sim={topic,kind,d:{...(opts||baseAB[kind])},initial:{...(opts||baseAB[kind])}};
+function abSim(topic,opts=null,caution){
+ const kind=abKinds[topic];sim={topic,kind,caution,d:{...(opts||baseAB[kind])},initial:{...(opts||baseAB[kind])}};
  const menu=['План','Группы','Конверсия','Выборка','Интервал','Решение'];
  modal('Что если · симулятор',`<div class="simBody">
  ${topic===6?'<p>Меняйте окно и пороги отдельно от зафиксированного плана проекта.</p>':`<div class="ioSwitch">${menu.map((s,i)=>btn('abSimTopic',s,i===topic?'selected':'','',i)).join('')}</div>`}
@@ -103,7 +118,8 @@ function simMax(k,max){
 }
 function renderSliders(){
  $('.simSliders').innerHTML=Object.keys(sim.d).filter(k=>k!=='seed').map(k=>{
-   const [name,min,max,step]=controlAB[k];
+   const [label,min,max,step]=controlAB[k];
+   const name=k==='repeat'&&sim.kind==='rates'?'Повторные оплаты B':label;
    return `<label class="simControl"><span>${name}</span><input aria-label="${name}" type="number" value="${sim.d[k]}" data-param="${k}" min="${min}" step="${step}" max="${simMax(k,max)}"><input type="range" aria-label="Изменить ${name}" value="${sim.d[k]}" data-param="${k}" min="${min}" step="${step}" max="${simMax(k,max)}"></label>`;
  }).join('');
  document.querySelectorAll('[data-param]').forEach(el=>{
@@ -121,7 +137,7 @@ function renderSliders(){
  simOutput();
 }
 function simOutput(){
- const {kind,d}=sim,{metrics,viz,steps,v}=calcAB(kind,d);
+ const {kind,d,caution}=sim,{metrics,viz,steps,v}=calcAB(kind,d,caution);
  const hi=Math.max(1,...viz.map(p=>p[1]));
  const extra=kind==='test'&&v.lo!=null?intervalChart(v):kind==='log'?`<div class="notice">Новый сплит при зерне ${d.seed} · A ${v.assigned} / B ${v.n-v.assigned}</div>`:'';
  $('.simOutput').innerHTML=`<div class="label">${lessonTitles.ab[sim.topic]}</div><div class="simBars">${viz.map(([label,x])=>`<div><span>${label}<b>${fmtAB(x,3)}</b></span><i><em style="width:${100*x/hi}%"></em></i></div>`).join('')}</div>

@@ -153,17 +153,18 @@ function pyModel(i,mode='0'){
  }else if(i===4){
    choices=['inner','left'];const j=choices[k];const rows=c.flatMap(r=>{const match=orders.filter(o=>o.customer_id===r.id);return match.length?match.map(o=>[r.id,r.name,o.id]):k?[[r.id,r.name,null]]:[]});
    grid=abGrid(['id_x','name','id_y'],rows);code="customers.merge(orders, left_on='id', right_on='customer_id', how='"+j+"')[['id_x','name','id_y']]";sql='SELECT c.id, c.name, o.id FROM customers c '+j.toUpperCase()+' JOIN orders o ON c.id=o.customer_id';
-   tip='Из 12 покупателей после соединения получили '+rows.length+' строки. '+(k?'В конце остались клиенты без заказов.':'Клиенты без заказов исчезли.');
+   tip='Из '+c.length+' покупателей после соединения получили '+rowCount(grid)+'. '+(k?'В конце остались клиенты без заказов.':'Клиенты без заказов исчезли.');
  }else if(i===5){
    choices=['2 строки','3 строки','5 строк'];const n=[2,3,5][k],a=orders.slice(0,10);
    grid=abGrid(['id','amount','Значения окна','Среднее'],a.map((r,j)=>{const data=a.slice(Math.max(0,j-n+1),j+1).map(o=>o.amount);return [r.id,r.amount,data.join(' + '),roundAB(data.reduce((s,v)=>s+v,0)/data.length)]}));
-   code="orders.sort_values('id')['amount'].rolling("+n+", min_periods=1).mean()";sql='AVG(amount) OVER (ORDER BY id ROWS BETWEEN '+(n-1)+' PRECEDING AND CURRENT ROW)';
+   code="orders.sort_values('id')['amount'].rolling("+n+", min_periods=1).mean().round(2).head(10)";sql='SELECT id, amount, ROUND(AVG(amount) OVER (ORDER BY id ROWS BETWEEN '+(n-1)+' PRECEDING AND CURRENT ROW), 2) AS avg_amount FROM orders ORDER BY id LIMIT 10';
    tip='Первые 10 заказов. На каждой строке видно, из каких сумм сложилось среднее.';
  }else{
    choices=['По заказам','По позициям','Ошибка двойного счёта'];
    const paid=orders.filter(o=>o.status==='paid');
    grid=abGrid(['order_id','Позиций','Выручка'],paid.map(o=>{const items=other.filter(v=>v.order_id===o.id);return [o.id,items.length,k===2?o.amount*items.length:k?items.reduce((s,v)=>s+v.unit_price*v.quantity,0):o.amount]}));
-   code=["paid['amount'].sum()","(lines['quantity'] * lines['unit_price']).sum()","lines['amount'].sum()"][k];
+   code="paid = orders[orders['status'] == 'paid']\n"+(k?"lines = order_items.merge(paid, left_on='order_id', right_on='id')\n":"")+
+     ["paid['amount'].sum()","(lines['quantity'] * lines['unit_price']).sum()","lines['amount'].sum()"][k];
    tip='Итого '+grid.rows.reduce((s,r)=>s+r[2],0).toLocaleString('ru-RU')+' ₽. '+(k===2?'Сумма заказа повторяется для каждой его позиции.':'Сравните два корректных способа подсчёта.');
  }
  modal(pyModels[i],`<div class="modelBody"><div class="ioSwitch">${choices.map((t,j)=>btn('pyModel',esc(t),j===k?'selected':'','',j)).join('')}</div>
@@ -178,7 +179,7 @@ function prediction(l){
  const shift=(l.id*5+1)%3;
  const ordered=[...choices.slice(shift),...choices.slice(0,shift)];
  const picked=unit.prediction;
- return `<div class="forecast"><div>Какой размер у результата примера?</div><small>Строки × столбцы, без индекса</small>
+ return `<div class="forecast"><div>Какой размер у таблицы вывода примера?</div><small>Строки × столбцы, без индекса. Число показываем как 1 × 1, Series — одним столбцом.</small>
  <div class="ioSwitch">${ordered.map(v=>btn('pyPredict',v,v===picked?(v===correct?'hit':'miss'):'','',v)).join('')}</div>
  ${picked?`<small>${picked===correct?'Верно. '+rowCount(l.sample)+' · '+colCount(l.sample)+'.':'Попробуйте ещё раз. Посмотрите, меняет ли операция число строк или число полей.'}</small>
  ${btn('pyViewDemo','Сверить с таблицей '+icon('arrow',13),'textBtn')}`:''}</div>`;

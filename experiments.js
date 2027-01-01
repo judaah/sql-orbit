@@ -60,9 +60,9 @@ function abEvents(id=1){
 }
 function abAction(a,v){
  if(a==='abSimTopic')return abSim(+v);
- if(a==='abRestore')return abSim(sim.topic,sim.initial);
+ if(a==='abRestore')return abSim(sim.topic,sim.initial,sim.caution);
  if(a==='abResplit'){sim.d.seed++;simOutput();return}
- if(a==='abSimTrace')return abTrace(sim.kind,sim.d);
+ if(a==='abSimTrace')return abTrace(sim.kind,sim.d,sim.caution);
  if(a==='abRepeat')return repeatTrial(sim.d);
  if(a==='abRepeatAgain')return repeatTrial(sim.repeat,sim.aa);
  if(page!=='unit')return;
@@ -92,14 +92,14 @@ function abAction(a,v){
  }
  case 'abLog':return modal('Проверка назначений · пример',`<div class="modelBody">${dataGrid(abGrid(['user_id','Группа','Время'],[[16,'A','10:04'],[17,'A','10:08'],[17,'A','10:15'],[17,'B','11:02'],[18,'B','12:15']]))}<p>Проверьте, остаётся ли назначение постоянным у одного и того же пользователя.</p></div>`,true);
  case 'abAA':return repeatTrial(l.opts,l.kind==='log');
- case 'abTry':return abSim(l.topic,l.opts);
+ case 'abTry':return abSim(l.topic,l.opts,l.caution);
  case 'abEvents':return abEvents(+v||1);
  case 'abSQL':return abBuilder('sql');
  case 'abPD':return abBuilder('pandas');
  case 'abBuildCheck':return runBuilder();
  case 'abBuildExample':return runBuilder(false,true);
  case 'abBuildTrace':return runBuilder(true);
- case 'run':case 'trace':return abTrace(l.kind,l.opts);
+ case 'run':case 'trace':return abTrace(l.kind,l.opts,l.caution);
  case 'check':return abCheck();
  }
 }

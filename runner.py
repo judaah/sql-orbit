@@ -25,7 +25,39 @@ def dataset(extra=False, experiment=False):
         for filename in (["experiment.sql"] if experiment else ["shop.sql"] + (["extra.sql"] if extra else [])):
             db.executescript((ROOT / filename).read_text())
         if extra and not experiment:
-            db.execute("INSERT INTO products VALUES(21,'Большой экран','Экраны',70000,0)")
+            # Hidden pandas cases. Exercise exact thresholds, ties, out-of-order
+            # IDs and a December cohort. Keep each amount equal to its lines.
+            db.executescript("""
+              INSERT INTO products VALUES
+                (21,'Большой экран','Экраны',70000,0),
+                (22,'Панель','Экраны',32500,2),
+                (23,'Контроллер','Игры',4900,2),
+                (24,'Переходник','Аксессуары',1550,2);
+              INSERT INTO customers VALUES
+                (0,'Никита','Омск','2025-01-01',NULL,NULL),
+                (17,'Анна','Казань','2025-12-31','ann17@shop.test',3),
+                (18,'Елена','Тула','2025-02-04','lena@shop.test',NULL),
+                (19,'Кирилл','Орёл','2025-01-07',NULL,NULL);
+              INSERT INTO orders VALUES
+                (98,9,'2025-04-20','paid',0),
+                (99,1,'2025-05-05','paid',0),
+                (146,5,'2025-04-25','pending',0),
+                (147,5,'2025-04-24','cancelled',0),
+                (148,1,'2025-01-04','paid',0),
+                (149,9,'2025-04-20','paid',0),
+                (150,17,'2026-01-01','paid',0),
+                (151,18,'2025-02-06','paid',0),
+                (152,19,'2025-01-17','paid',0);
+              INSERT INTO order_items VALUES
+                (98,6,1,600),(99,1,1,4900),(146,15,1,3000),
+                (147,15,1,2000),(148,1,1,4900),(148,6,2,600),
+                (149,18,1,5000),(150,23,1,4900),(151,3,1,1800),
+                (152,3,1,1800);
+              UPDATE order_items SET unit_price=450 WHERE order_id=109 AND product_id=6;
+              UPDATE orders SET amount=(SELECT SUM(quantity*unit_price)
+                FROM order_items WHERE order_id=orders.id)
+                WHERE id IN (98,99,109,146,147,148,149,150,151,152);
+            """)
         names = ("assignments","events") if experiment else ("products","orders","customers","order_items")
         return {k:pd.read_sql_query("SELECT * FROM "+k,db) for k in names}
     finally:

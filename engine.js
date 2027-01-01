@@ -13,6 +13,7 @@ const ready = (async () => {
       'shop.sql',
       'experiment.sql',
       'extra.sql',
+      'edges.sql',
     ].map(async (name) => {
       const r = await fetch(name);
       if (!r.ok) throw Error('Не загружен ' + name);
@@ -21,7 +22,7 @@ const ready = (async () => {
   );
   const { course, practice, shop, extra, experiment } = files;
   const lessons = [...course.flatMap((s) => s.lessons), ...practice.flat(), ...files.sqlbank.flat()];
-  const seeds = [shop, shop + '\n' + extra, experiment].map((text) => {
+  const seeds = [shop, shop + '\n' + extra, experiment, shop + '\n' + files.edges].map((text) => {
     const db = new SQL.Database();
     try {
       db.run(text);
@@ -35,7 +36,7 @@ const ready = (async () => {
 const fail = (m) => {
   throw Error(m);
 };
-function run(db, sql, mode = 'internal', steps) {
+function run(db, sql, mode = 'internal', steps, audit) {
   if (!sql.trim() || sql.length > 64000 || sql.includes('\x00')) fail('Введите SQL-запрос длиной до 64 000 символов.');
   let grid,
     count = 0,
@@ -46,17 +47,22 @@ function run(db, sql, mode = 'internal', steps) {
     if (++count > 40) fail('Допускается до 40 команд.');
     const code = st.getSQL(),
       tokens = words(code);
+    // Only unquote the known table and index names in the command prefix.
+    // Keep string literals and comments out of all grading checks.
+    const command = ['products', 'notes', 'index'].includes(mode)
+      ? words(code.replace(/"(products|notes|orders|idx_customer_date)"|\[(products|notes|orders|idx_customer_date)\]|`(products|notes|orders|idx_customer_date)`/gi, ' $1$2$3 '))
+      : tokens;
     if (mode !== 'internal') {
       if (/\b(ATTACH|DETACH|VACUUM|PRAGMA|LOAD_EXTENSION|WRITEFILE|READFILE|ZEROBLOB|RANDOMBLOB)\b/.test(tokens))
         fail('Команда недоступна в учебной базе.');
       if (mode === 'read' && (count > 1 || !/^ (SELECT|WITH) /.test(tokens))) fail('Используйте один SELECT или WITH.');
       if (
         mode === 'products' &&
-        !/^ ((INSERT INTO|UPDATE|DELETE FROM) PRODUCTS |BEGIN |ROLLBACK |COMMIT |SAVEPOINT |RELEASE |SELECT )/.test(tokens)
+        !/^ ((INSERT INTO|UPDATE|DELETE FROM) PRODUCTS |BEGIN |ROLLBACK |COMMIT |SAVEPOINT |RELEASE |SELECT )/.test(command)
       )
         fail('Изменяйте только таблицу products.');
-      if (mode === 'notes' && !/^ CREATE TABLE NOTES /.test(tokens)) fail('Создайте таблицу notes.');
-      if (mode === 'index' && !/^ CREATE INDEX IDX_CUSTOMER_DATE ON ORDERS /.test(tokens))
+      if (mode === 'notes' && !/^ CREATE TABLE (IF NOT EXISTS )?NOTES /.test(command)) fail('Создайте таблицу notes.');
+      if (mode === 'index' && !/^ CREATE INDEX (IF NOT EXISTS )?IDX_CUSTOMER_DATE ON ORDERS /.test(command))
         fail('Нужен обычный индекс idx_customer_date для orders.');
     }
     const rows = [],
@@ -73,10 +79,22 @@ function run(db, sql, mode = 'internal', steps) {
       rows.push(row);
     }
     grid = { rows, cols, clipped, changes: 0 };
+    if (audit) {
+      audit.commands.push(words(code.replace(/"trial"|\[trial\]|`trial`/gi, ' trial ')));
+      if (audit.trial)
+        audit.trial.push(db.exec('SELECT price,stock FROM products WHERE id=3')[0]?.values[0] || []);
+    }
     if (steps) trace(db, code, offset, grid, steps, tokens);
     offset += code.length;
   }
   if (!grid) fail('Введите SQL-запрос.');
+  // SQLite does not allow BEGIN within an open transaction. Probe without
+  // committing an unfinished learner script or changing the result.
+  if (mode === 'products') {
+    try { db.run('BEGIN'); }
+    catch { fail('Транзакция осталась открытой. Добавьте COMMIT или ROLLBACK в конце скрипта.'); }
+    db.run('ROLLBACK');
+  }
   grid.changes = db.exec('SELECT total_changes()')[0].values[0][0] - initial;
   return grid;
 }
@@ -96,7 +114,7 @@ function mismatch(a, b, l) {
   if (a.clipped || a.rows.length !== b.rows.length)
     return 'Проверьте число строк. Ожидалось ' + b.rows.length + ', получено ' + a.rows.length + '.';
   if (a.cols.length !== b.cols.length) return 'Ожидается столбцов — ' + b.cols.length;
-  if (l.names && a.cols.some((v, i) => v.toLowerCase() !== b.cols[i].toLowerCase()))
+  if (l.names && a.cols.some((v, i) => l.exactNames ? v !== b.cols[i] : v.toLowerCase() !== b.cols[i].toLowerCase()))
     return 'Проверьте имена столбцов. Нужны ' + b.cols.join(', ');
   const keys = (g) =>
     g.rows.map((r) => JSON.stringify(r.map((x) => (typeof x === 'number' ? Number(x.toPrecision(13)) : x))));
@@ -110,6 +128,31 @@ function mismatch(a, b, l) {
     : l.order
       ? 'Значения верны. Проверьте порядок строк.'
       : '';
+}
+function checkScript(l, tokens, audit) {
+  if (l.singleGlob && tokens.trim().split(' ').filter(x => x === 'GLOB').length !== 1)
+    return 'Объедините начальные буквы в одном шаблоне GLOB.';
+  if (!audit) return '';
+  const { commands, trial } = audit;
+  if (l.repeatUpdate && commands.filter(x => x.startsWith(' UPDATE ')).length < 2)
+    return 'Выполните UPDATE дважды в одном скрипте, чтобы проверить повторный запуск.';
+  if (l.need?.includes('COMMIT') &&
+      (!commands[0].startsWith(' BEGIN ') || !commands.at(-1).startsWith(' COMMIT ') ||
+        commands.slice(1, -1).some(x => /^ (BEGIN|COMMIT) |^ ROLLBACK (?!TO |TRANSACTION TO )/.test(x))))
+    return 'Выполните все изменения в одной транзакции от BEGIN до COMMIT.';
+  if (l.trial) {
+    const begin = commands.findIndex(x => x.startsWith(' SAVEPOINT TRIAL '));
+    const undo = commands.findIndex(x => /^ ROLLBACK (TRANSACTION )?TO (SAVEPOINT )?TRIAL /.test(x));
+    const end = commands.findIndex(x => /^ RELEASE (SAVEPOINT )?TRIAL /.test(x));
+    const [price, stock] = trial[0];
+    const restored = row => row?.[0] === price && row?.[1] === stock + 5;
+    if (!restored(trial[begin]))
+      return 'До SAVEPOINT trial увеличьте остаток товара 3 на 5, оставив исходную цену.';
+    if (!(begin < undo && undo < end && restored(trial[undo]) &&
+          trial.slice(begin + 1, undo).some(([p, s]) => p === 1 && s === stock + 5)))
+      return 'После SAVEPOINT trial установите цену товара 3 в 1 рубль, затем выполните ROLLBACK TO trial и RELEASE trial.';
+  }
+  return '';
 }
 async function handle({ action, id, sql, order, example }) {
   const { SQL, files, lessons, seeds } = await ready;
@@ -154,10 +197,10 @@ async function handle({ action, id, sql, order, example }) {
     sample = action === 'example' || example,
     steps = [];
   const mode = sample || action === 'lab' || id === -1 ? 'lab' : l.access || 'read';
-  function evaluate(text, idx = 0) {
+  function evaluate(text, idx = 0, audit) {
     return withDB(idx, (db) => {
       if (mode === 'read') db.run('PRAGMA query_only=ON');
-      const g = run(db, text, mode, action === 'trace' ? steps : null);
+      const g = run(db, text, mode, action === 'trace' ? steps : null, audit);
       if (sample && !g.cols.length)
         return run(
           db,
@@ -166,6 +209,11 @@ async function handle({ action, id, sql, order, example }) {
             : 'SELECT * FROM products ORDER BY id',
         );
       if (l.verify && !sample) {
+        if (mode === 'index' && !run(db, "PRAGMA index_list('orders')").rows.some(
+          r => r[1].toLowerCase() === 'idx_customer_date' && !r[2] && !r[4]))
+          fail('Нужен обычный полный индекс для таблицы orders.');
+        if (mode === 'notes' && run(db, 'SELECT * FROM notes LIMIT 1').rows.length)
+          fail('Оставьте таблицу notes пустой.');
         const v = run(db, l.verify);
         v.changes = g.changes;
         return v;
@@ -173,9 +221,12 @@ async function handle({ action, id, sql, order, example }) {
       return g;
     });
   }
+  const startAudit = () => action === 'check' && mode === 'products'
+    ? { commands: [], trial: l.trial ? [] : null } : null;
+  const audit = startAudit();
   const grid = evaluate(
     sample ? l.example : action === 'expected' ? l.solution : sql,
-    id === -2 || action === 'experiment' ? 2 : 0,
+    id === -2 || action === 'experiment' ? 2 : 0, audit,
   );
   const result = { grid, ms: Math.round(performance.now() - start) };
   if (action === 'trace') {
@@ -185,21 +236,19 @@ async function handle({ action, id, sql, order, example }) {
   }
   if (action === 'check') {
     const expected = evaluate(l.solution),
-      tokens = words(sql),
+      tokens = words(sql).replaceAll('ROLLBACK TRANSACTION TO ', 'ROLLBACK TO '),
       missing = l.need?.find((w) => !tokens.includes(' ' + w + ' '));
     let feedback = missing ? 'Используйте ' + missing + ' в решении.' : mismatch(grid, expected, l);
-    if (
-      !feedback &&
-      l.need?.includes('COMMIT') &&
-      (!tokens.startsWith(' BEGIN ') || !tokens.trim().match(/ COMMIT( TRANSACTION)?$/))
-    )
-      feedback = 'Начните с BEGIN и завершите через COMMIT.';
-    if (!feedback) {
+    if (!feedback) feedback = checkScript(l, tokens, audit);
+    for (const idx of [1, 3]) {
+      if (feedback) break;
+      const other = startAudit();
       try {
-        if (mismatch(evaluate(sql, 1), evaluate(l.solution, 1), l))
-          feedback = 'На втором наборе данных результат отличается.';
+        if (mismatch(evaluate(sql, idx, other), evaluate(l.solution, idx), l))
+          feedback = 'На другом наборе результат отличается. Проверьте границы, равные значения и повторы.';
+        else feedback = checkScript(l, tokens, other);
       } catch {
-        feedback = 'Запрос не прошёл проверку на втором наборе.';
+        feedback = 'На другом наборе запрос не выполнился. Проверьте граничные случаи.';
       }
     }
     Object.assign(result, { expected, ok: !feedback, feedback });
